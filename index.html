@@ -1,0 +1,3441 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แพลตฟอร์มเว็บเพื่อการศึกษาเชิงวิเคราะห์และแบบจำลองเชิงปฏิสัมพันธ์สำหรับข้อมูลอนุกรมเวลาทางดาราศาสตร์ เพื่อประเมินความเสี่ยงจากเปลวสุริยะต่อดาวเคราะห์นอกระบบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root {
+  --bg: #05070e;
+  --glass: rgba(16, 20, 32, 0.78);
+  --glass-strong: rgba(14, 18, 29, 0.90);
+  --glass-head: rgba(24, 30, 46, 0.72);
+  --border: rgba(255, 248, 235, 0.11);
+  --border-hi: rgba(243, 186, 88, 0.35);
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --ink: #f4f0e8;
+  --ink-soft: #c8c4bc;
+  --muted: #8d93a4;
+  --gold: #f3ba58;
+  --sage: #7ad19a;
+  --apricot: #f0a452;
+  --coral: #eb7366;
+  --sky: #86b7e8;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 248, 235, 0.05) inset;
+  --display: "Anuphan", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --sans: "IBM Plex Sans Thai", "Anuphan", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "IBM Plex Sans Thai", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font: 13.5px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(243, 186, 88, 0.3); color: var(--ink); }
+
+#bg, #sim {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+#sim {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#sim.drag { cursor: grabbing; }
+
+/* ==================== ป้ายชื่อโครงงาน (ซ้ายบน) ==================== */
+#plate {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  z-index: 15;
+  pointer-events: none;
+  max-width: min(560px, calc(100vw - 440px));
+}
+#plate .badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(243, 186, 88, 0.12);
+  border: 1px solid rgba(243, 186, 88, 0.28);
+  backdrop-filter: blur(12px);
+  font: 500 11px var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+#plate .badge-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+  flex: none;
+}
+#plate h1 {
+  margin: 0;
+  font: 600 15px/1.38 var(--display);
+  color: var(--ink);
+  letter-spacing: -0.005em;
+  text-shadow: 0 2px 18px rgba(0,0,0,0.75);
+}
+#plate h1 em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--gold);
+  margin: 0 0.2em;
+}
+#plate .sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-shadow: 0 1px 12px rgba(0,0,0,0.85);
+}
+#plate .badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(243, 186, 88, 0.12);
+  border: 1px solid rgba(243, 186, 88, 0.28);
+  backdrop-filter: blur(12px);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+#plate .badge-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+#plate h1 {
+  margin: 0;
+  font: 600 21px/1.25 var(--display);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 18px rgba(0,0,0,0.65);
+}
+#plate h1 em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--gold);
+  margin: 0 0.2em;
+}
+#plate .sub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  text-shadow: 0 1px 12px rgba(0,0,0,0.8);
+}
+
+/* ==================== แถบควบคุมด่วน (ขวาบน) ==================== */
+#quickbar {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+}
+.qbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 500 12.5px var(--sans);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.qbtn:hover { background: var(--surface-hover); color: var(--ink); }
+.qbtn.active { background: rgba(243, 186, 88, 0.16); color: var(--gold); }
+.qbtn.icon-only { width: 34px; padding: 0; }
+.qbtn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+#helpPop {
+  position: fixed;
+  top: 66px;
+  right: 20px;
+  z-index: 30;
+  width: 265px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--glass-strong);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+#helpPop.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+#helpPop h4 { margin: 0 0 10px; font: 600 13px var(--display); color: var(--ink); }
+.hk-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-soft); padding: 4px 0; }
+.hk-row kbd {
+  font: 500 11px var(--mono);
+  color: var(--gold);
+  background: rgba(243, 186, 88, 0.12);
+  border: 1px solid rgba(243, 186, 88, 0.26);
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+
+/* ==================== ชิปข้อมูล HUD (ซ้ายล่าง) ==================== */
+#hudChip {
+  position: fixed;
+  left: 20px;
+  bottom: 84px;
+  z-index: 12;
+  pointer-events: none;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(14, 18, 29, 0.72);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  min-width: 220px;
+}
+.scale-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+#scaleBar {
+  height: 6px;
+  border-bottom: 1.5px solid var(--ink);
+  border-left: 1.5px solid var(--ink);
+  border-right: 1.5px solid var(--ink);
+  transition: width 0.12s ease;
+}
+#scaleTxt { font: 500 11.5px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.hud-line { font: 11.5px/1.55 var(--sans); color: var(--ink-soft); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hud-mono { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+/* ==================== Tooltip ดาวเคราะห์บนแคนวาส ==================== */
+#planetTip {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: rgba(14, 18, 30, 0.90);
+  border: 1px solid rgba(255, 248, 235, 0.16);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+  min-width: 195px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+#planetTip.show { opacity: 1; transform: translateY(0); }
+#planetTip .pt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#planetTip .pt-name { font: 600 13.5px var(--display); color: var(--ink); display: flex; align-items: center; gap: 6px; }
+#planetTip .pt-grid { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 11.5px; color: var(--muted); }
+#planetTip .pt-grid b { font-weight: 500; font-family: var(--mono); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ==================== Floating Pill Dock (ล่างกลาง) ==================== */
+#dock {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(14, 18, 30, 0.82);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255,255,255,0.04) inset;
+  max-width: calc(100vw - 20px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#dock::-webkit-scrollbar { display: none; }
+#dock button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  padding: 9px 14px;
+  cursor: pointer;
+  font: 500 12.5px var(--display);
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+#dock button svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+#dock button:hover { color: var(--ink); background: var(--surface-hover); }
+#dock button:hover svg { opacity: 1; transform: translateY(-1px); }
+#dock button.on {
+  color: #15120c;
+  background: linear-gradient(135deg, #f6c96f, #e8a743);
+  box-shadow: 0 4px 18px rgba(243, 186, 88, 0.35);
+}
+#dock button.on svg { opacity: 1; stroke: #15120c; }
+
+/* ==================== หน้าต่างลอย (Frosted Glass Windows) ==================== */
+.win {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+  min-height: 180px;
+  max-width: 96vw;
+  max-height: calc(100vh - 115px);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: var(--shadow);
+  resize: both;
+  overflow: hidden;
+  z-index: 10;
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease, border-color 0.2s ease;
+}
+.win.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+}
+.win:hover { border-color: rgba(255, 248, 235, 0.16); }
+
+.wh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  background: var(--glass-head);
+  border-bottom: 1px solid var(--border);
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+.wh .w-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(243, 186, 88, 0.13);
+  border: 1px solid rgba(243, 186, 88, 0.24);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.wh .w-ico svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.wh .w-title { flex: 1; min-width: 0; }
+.wh .w-title span { display: block; font: 600 14px/1.2 var(--display); color: var(--ink); }
+.wh .w-title small { display: block; font: 400 11px/1.3 var(--sans); color: var(--muted); margin-top: 1px; }
+.wh .w-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 18px/1 var(--sans);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.wh .w-close:hover { background: rgba(235, 115, 102, 0.18); color: var(--coral); }
+
+.wb {
+  padding: 14px 16px 18px;
+  overflow: auto;
+  flex: 1;
+}
+.wb::-webkit-scrollbar { width: 6px; height: 6px; }
+.wb::-webkit-scrollbar-thumb { background: rgba(255, 248, 235, 0.16); border-radius: 99px; }
+.wb::-webkit-scrollbar-thumb:hover { background: rgba(255, 248, 235, 0.28); }
+.wb::-webkit-scrollbar-track { background: transparent; }
+
+.wb h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 12px var(--display);
+  color: var(--gold);
+  margin: 16px 0 8px;
+  letter-spacing: 0.02em;
+}
+.wb h3::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* ==================== กล่องสรุปภาษาคน (Human Summary) ==================== */
+.human-box {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(243, 186, 88, 0.07);
+  border: 1px solid rgba(243, 186, 88, 0.18);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.human-box.ok-box { background: rgba(122, 209, 154, 0.09); border-color: rgba(122, 209, 154, 0.25); }
+.human-box.warn-box { background: rgba(240, 164, 82, 0.09); border-color: rgba(240, 164, 82, 0.25); }
+.human-box.bad-box { background: rgba(235, 115, 102, 0.09); border-color: rgba(235, 115, 102, 0.25); }
+
+/* ==================== ฟอร์มและอินพุต ==================== */
+label.field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.u { color: var(--muted); font: 11px var(--mono); margin-left: 4px; }
+
+input[type=number], input[type=text], select {
+  width: 130px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font: 500 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+  transition: all 0.18s ease;
+}
+input[type=text] { text-align: left; font-family: var(--sans); font-weight: 500; }
+select { text-align: left; font-family: var(--sans); cursor: pointer; padding-right: 24px; }
+select option { background: #141826; color: var(--ink); }
+input:focus, select:focus {
+  border-color: var(--gold);
+  background: rgba(243, 186, 88, 0.07);
+  box-shadow: 0 0 0 3px rgba(243, 186, 88, 0.14);
+}
+
+/* Custom Range Slider */
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+  margin: 6px 0 10px;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #181c2a;
+  box-shadow: 0 0 12px rgba(243, 186, 88, 0.65);
+  transition: transform 0.15s ease;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+input[type=range]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #181c2a;
+  box-shadow: 0 0 12px rgba(243, 186, 88, 0.65);
+}
+
+/* Animated Toggle Switch */
+label.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 9px 0;
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-size: 13px;
+  user-select: none;
+}
+label.toggle:hover { color: var(--ink); }
+label.toggle input[type=checkbox] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  flex: none;
+  transition: all 0.2s ease;
+}
+label.toggle input[type=checkbox]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+label.toggle input[type=checkbox]:checked {
+  background: rgba(243, 186, 88, 0.28);
+  border-color: var(--gold);
+}
+label.toggle input[type=checkbox]:checked::after {
+  transform: translateX(16px);
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(243, 186, 88, 0.6);
+}
+
+/* ปุ่ม */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  font: 500 12.5px var(--display);
+  transition: all 0.18s ease;
+}
+.btn:hover { background: var(--surface-hover); border-color: rgba(255,248,235,0.24); }
+.btn.primary {
+  background: linear-gradient(135deg, #f6c96f, #e5a33e);
+  color: #16120b;
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(243, 186, 88, 0.28);
+}
+.btn.primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn.sm { padding: 5px 11px; font-size: 11.5px; }
+.btn.del {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  padding: 5px 8px;
+}
+.btn.del:hover { background: rgba(235, 115, 102, 0.15); color: var(--coral); }
+
+/* Preset Pills */
+.preset-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.ppill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+  font: 500 11.5px var(--sans);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.ppill:hover { color: var(--ink); background: var(--surface-hover); }
+.ppill.on {
+  background: rgba(243, 186, 88, 0.16);
+  border-color: rgba(243, 186, 88, 0.45);
+  color: var(--gold);
+}
+
+/* การ์ดดาวเคราะห์ */
+.planet-card {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 12px;
+  margin: 10px 0;
+  transition: border-color 0.18s ease;
+}
+.planet-card:hover { border-color: rgba(255, 248, 235, 0.2); }
+.planet-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.p-avatar {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 10px currentColor;
+}
+.planet-card .row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.planet-card .row label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.planet-card .row input { width: 100%; padding: 5px 8px; font-size: 12.5px; }
+
+.small { font-size: 11.5px; color: var(--muted); }
+.note {
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.035);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  padding: 8px 11px;
+  margin: 8px 0;
+  line-height: 1.55;
+}
+
+/* ==================== ตารางและป้ายสถานะ ==================== */
+table { width: 100%; border-collapse: collapse; font: 12.5px var(--mono); font-variant-numeric: tabular-nums; }
+th, td {
+  border-bottom: 1px solid rgba(255, 248, 235, 0.07);
+  padding: 8px 7px;
+  text-align: right;
+  vertical-align: middle;
+}
+th {
+  color: var(--muted);
+  font: 500 11.5px var(--sans);
+  white-space: nowrap;
+  border-bottom-color: var(--border);
+}
+th:first-child, td:first-child, td.l { text-align: left; }
+tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+
+.kv td { border-bottom: 1px dashed rgba(255, 248, 235, 0.08); padding: 6px 4px; }
+.kv td:first-child { color: var(--muted); font-family: var(--sans); }
+.kv td:last-child { color: var(--ink); font-weight: 500; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 500 11.5px var(--sans);
+  white-space: nowrap;
+}
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.pill.ok { color: var(--sage); background: rgba(122, 209, 154, 0.14); border: 1px solid rgba(122, 209, 154, 0.28); }
+.pill.warn { color: var(--apricot); background: rgba(240, 164, 82, 0.14); border: 1px solid rgba(240, 164, 82, 0.28); }
+.pill.bad { color: var(--coral); background: rgba(235, 115, 102, 0.14); border: 1px solid rgba(235, 115, 102, 0.28); }
+.pill.info { color: var(--sky); background: rgba(134, 183, 232, 0.14); border: 1px solid rgba(134, 183, 232, 0.28); }
+
+.swri-banner {
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin: 8px 0 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+}
+.swri-banner .pill { font-size: 13.5px; padding: 5px 12px; }
+.score-bar {
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 10px;
+}
+.score-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+
+canvas.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 6px 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(7, 10, 18, 0.78);
+}
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+.notes p, .notes li { line-height: 1.75; color: var(--ink-soft); }
+.notes ul { padding-left: 18px; margin: 6px 0; }
+.notes b { color: var(--ink); font-weight: 600; }
+.sign {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font: 11.5px var(--mono);
+  color: var(--muted);
+}
+
+/* ==================== หน้าต่างนิยามทางวิชาการ (Pre-Entry Modal) ==================== */
+#introModal {
+  position: fixed;
+  inset: 0;
+  z-index: 200000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 6, 13, 0.72);
+  backdrop-filter: blur(14px) saturate(135%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+#introModal.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.intro-card {
+  width: min(860px, 100%);
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(14, 18, 30, 0.92);
+  border: 1px solid rgba(255, 248, 235, 0.14);
+  border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(243, 186, 88, 0.08) inset;
+  overflow: hidden;
+  transform: translateY(14px) scale(0.985);
+  transition: transform 0.28s ease;
+}
+#introModal.show .intro-card {
+  transform: translateY(0) scale(1);
+}
+.intro-head {
+  padding: 20px 24px 16px;
+  background: linear-gradient(180deg, rgba(28, 35, 54, 0.85), rgba(16, 20, 32, 0.55));
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.intro-head .kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(243, 186, 88, 0.13);
+  border: 1px solid rgba(243, 186, 88, 0.3);
+  color: var(--gold);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.intro-head h2 {
+  margin: 0;
+  font: 700 18.5px/1.4 var(--display);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.intro-head p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.intro-body {
+  padding: 18px 24px 20px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.intro-body::-webkit-scrollbar { width: 6px; }
+.intro-body::-webkit-scrollbar-thumb { background: rgba(255, 248, 235, 0.18); border-radius: 99px; }
+.acad-sec {
+  padding: 15px 17px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+}
+.acad-sec h3 {
+  margin: 0 0 8px;
+  font: 600 15px/1.35 var(--display);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acad-sec h3 .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgba(243, 186, 88, 0.16);
+  border: 1px solid rgba(243, 186, 88, 0.32);
+  font: 600 11.5px var(--mono);
+  color: var(--gold);
+  flex: none;
+}
+.acad-sec p {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.68;
+}
+.acad-sec ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+  font-size: 12.8px;
+  line-height: 1.68;
+}
+.acad-sec li { margin-bottom: 5px; }
+.acad-sec b { color: var(--ink); font-weight: 600; }
+.formula-chip {
+  display: inline-block;
+  margin: 2px 2px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: rgba(134, 183, 232, 0.11);
+  border: 1px solid rgba(134, 183, 232, 0.24);
+  font: 500 12px var(--mono);
+  color: var(--sky);
+}
+.tier-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+.flow-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(122, 209, 154, 0.07);
+  border: 1px solid rgba(122, 209, 154, 0.2);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.flow-box {
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+.flow-op {
+  color: var(--gold);
+  font: 700 14px var(--mono);
+}
+.intro-foot {
+  padding: 14px 24px;
+  background: rgba(10, 13, 22, 0.78);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.intro-foot .hint-mini {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* แท็บเนื้อหาวิชาการ 4 บทเรียน */
+.acad-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 24px 0;
+  background: rgba(16, 20, 32, 0.45);
+  border-bottom: 1px solid var(--border);
+}
+.acad-tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  padding: 8px 13px 10px;
+  font: 500 12.5px var(--display);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.acad-tab:hover { color: var(--ink); }
+.acad-tab.on {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+.acad-pane { display: none; flex-direction: column; gap: 12px; }
+.acad-pane.on { display: flex; }
+
+/* ==================== ระบบควิซหลังการเรียนรู้ ==================== */
+.quiz-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.quiz-prog {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.quiz-prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--gold), var(--sage));
+  transition: width 0.25s ease;
+}
+.quiz-q {
+  font: 600 14.5px/1.55 var(--display);
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.quiz-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.q-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+  font: 400 13px/1.5 var(--sans);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.q-choice:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: rgba(243, 186, 88, 0.45);
+  color: var(--ink);
+}
+.q-choice:disabled { cursor: default; }
+.q-choice .ch-key {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gold);
+  font: 600 11.5px/22px var(--display);
+  text-align: center;
+}
+.q-choice.correct {
+  background: rgba(122, 209, 154, 0.14);
+  border-color: rgba(122, 209, 154, 0.55);
+  color: var(--ink);
+}
+.q-choice.correct .ch-key { background: var(--sage); color: #0e1612; }
+.q-choice.wrong {
+  background: rgba(235, 115, 102, 0.14);
+  border-color: rgba(235, 115, 102, 0.55);
+  color: var(--ink);
+}
+.q-choice.wrong .ch-key { background: var(--coral); color: #1b0b09; }
+.quiz-exp {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(134, 183, 232, 0.1);
+  border: 1px solid rgba(134, 183, 232, 0.25);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.quiz-score-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(243, 186, 88, 0.08);
+  border: 1px solid rgba(243, 186, 88, 0.24);
+  margin-bottom: 12px;
+}
+.quiz-score-num {
+  font: 700 28px/1 var(--mono);
+  color: var(--gold);
+}
+.quiz-review-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* ==================== รายงานฉบับเต็ม & QR Code ==================== */
+.qr-modes {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.qr-modes .ppill { flex: 1; text-align: center; padding: 7px 10px; }
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  margin: 10px 0;
+}
+#qrCanvas {
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  background: #fff;
+}
+.qr-caption {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+#fullReportOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250000;
+  background: rgba(5, 8, 16, 0.86);
+  backdrop-filter: blur(18px);
+  overflow-y: auto;
+  padding: 24px 16px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+#fullReportOverlay.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.fr-sheet {
+  max-width: 980px;
+  margin: 0 auto;
+  background: rgba(14, 18, 30, 0.96);
+  border: 1px solid rgba(255, 248, 235, 0.14);
+  border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+.fr-top {
+  padding: 20px 24px;
+  background: linear-gradient(180deg, rgba(28, 35, 54, 0.85), rgba(16, 20, 32, 0.6));
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.fr-top h2 {
+  margin: 6px 0 4px;
+  font: 700 18px/1.38 var(--display);
+  color: var(--ink);
+}
+.fr-body {
+  padding: 20px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fr-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.fr-card {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+}
+.fr-card h3 {
+  margin: 0 0 10px;
+  font: 600 14px var(--display);
+  color: var(--gold);
+}
+.fr-table-wrap { overflow-x: auto; }
+
+/* Toast แจ้งเตือน */
+#toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translate(-50%, -10px);
+  z-index: 300000;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(20, 26, 42, 0.94);
+  border: 1px solid rgba(243, 186, 88, 0.45);
+  color: var(--ink);
+  font: 500 12.5px var(--sans);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media print {
+  body * { visibility: hidden; }
+  #fullReportOverlay, #fullReportOverlay * { visibility: visible; }
+  #fullReportOverlay {
+    position: static !important;
+    background: #fff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .fr-sheet {
+    background: #fff !important;
+    color: #111 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .fr-top, .fr-card, .human-box, .quiz-review-item {
+    background: #fff !important;
+    color: #111 !important;
+    border-color: #ccc !important;
+  }
+  .fr-top h2, .fr-card h3, .kv td, td, th, .small { color: #111 !important; }
+  .no-print { display: none !important; }
+}
+
+/* ==================== Responsive Mobile ==================== */
+@media (max-width: 1080px) {
+  #plate { max-width: min(440px, calc(100vw - 360px)); }
+  #plate h1 { font-size: 13.5px; }
+}
+@media (max-width: 820px) {
+  #plate { max-width: calc(100vw - 235px); top: 14px; left: 14px; }
+  #plate .badge-pill { font-size: 10px; padding: 3px 9px; margin-bottom: 4px; }
+  #plate h1 { font-size: 12px; line-height: 1.35; }
+  #plate .sub { display: none; }
+  #qIntro span, #qQuiz span, #qReport span, #qPlay span, #qCenter span { display: none; }
+  #qIntro, #qQuiz, #qReport, #qPlay, #qCenter { width: 34px; padding: 0; }
+  #introModal { padding: 10px; }
+  .intro-head { padding: 15px 16px 12px; }
+  .intro-head h2 { font-size: 15.5px; }
+/* ... existing code ... -->
+<!-- ป้ายชื่อโครงงาน -->
+<div id="plate">
+  <div class="badge-pill">ห้องเรียนโครงการพิเศษฯ เน้นวิทยาศาสตร์ · รร.ลือคำหาญวารินชำราบ</div>
+  <h1>แพลตฟอร์มเว็บเพื่อการศึกษาเชิงวิเคราะห์และแบบจำลองเชิงปฏิสัมพันธ์สำหรับข้อมูลอนุกรมเวลาทางดาราศาสตร์ เพื่อประเมินความเสี่ยงจากเปลวสุริยะต่อดาวเคราะห์นอกระบบ</h1>
+  <div class="sub">พัฒนาโดย นายธนวัตน์ ค่ำคูณ และเด็กหญิงชนาภา ทัดเทียม · รายวิชาการศึกษาและการนำเสนอ</div>
+</div>
+  <h1>เขตเอื้อชีวิต<em>×</em>สภาพอวกาศ</h1>
+  <div class="sub">ลองสร้างระบบดาวเคราะห์ของคุณเอง แล้วมาดูกันว่าชีวิตจะอยู่รอดได้ไหม</div>
+</div>
+
+<!-- แถบควบคุมด่วน (ขวาบน) -->
+<div id="quickbar">
+  <button class="qbtn" id="qIntro" title="เปิดบทนำและนิยามทางวิชาการ">
+    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+    <span>นิยามวิชาการ</span>
+  </button>
+  <button class="qbtn" id="qQuiz" title="ควิซทดสอบหลังการเรียนรู้ (8)">
+    <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+    <span>ควิซ</span>
+  </button>
+  <button class="qbtn" id="qReport" title="รายงานฉบับเต็ม & QR Code (9)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"></path></svg>
+    <span>QR รายงาน</span>
+  </button>
+  <button class="qbtn" id="qPlay" title="เล่น / หยุด (Space)">
+    <svg id="qPlayIco" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+    <span id="qPlayTxt">หยุดชั่วคราว</span>
+  </button>
+  <button class="qbtn" id="qCenter" title="กลับกึ่งกลาง (C)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>
+    <span>กึ่งกลาง</span>
+  </button>
+  <button class="qbtn icon-only" id="qHelp" title="วิธีใช้งานและคีย์ลัด">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+  </button>
+</div>
+
+<!-- Popover คีย์ลัด -->
+<div id="helpPop">
+  <h4>วิธีควบคุมและคีย์ลัด</h4>
+  <div class="hk-row"><span>เลื่อนมุมมอง</span><kbd>ลาก 1 นิ้ว / เมาส์</kbd></div>
+  <div class="hk-row"><span>ซูมเข้า / ออก</span><kbd>จีบ-กาง 2 นิ้ว / ล้อเมาส์</kbd></div>
+  <div class="hk-row"><span>เปิด / ปิดหน้าต่าง</span><kbd>1 – 9</kbd></div>
+  <div class="hk-row"><span>เล่น / หยุดเวลา</span><kbd>Space</kbd></div>
+  <div class="hk-row"><span>จัดกึ่งกลางระบบดาว</span><kbd>C</kbd></div>
+  <div class="hk-row"><span>ปิดทุกหน้าต่าง</span><kbd>Esc</kbd></div>
+</div>
+
+<!-- ชิปข้อมูล HUD มุมล่างซ้าย -->
+<div id="hudChip">
+  <div class="scale-wrap">
+    <div id="scaleBar" style="width:80px"></div>
+    <span id="scaleTxt">1 AU</span>
+  </div>
+  <div class="hud-line" id="hudLine1">G2V · 4.6 พันล้านปี · ลำดับหลัก</div>
+  <div class="hud-line" id="hudLine2"></div>
+</div>
+
+<!-- Tooltip เมื่อชี้ดาวเคราะห์บนแคนวาส -->
+<div id="planetTip"></div>
+
+<!-- หน้าต่างบทนำและกรอบนิยามเชิงวิชาการ (ก่อนเข้าสู่เว็บไซต์) -->
+<div id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="intro-card">
+    <div class="intro-head">
+      <div>
+        <div class="kicker">รายวิชาการศึกษาและการนำเสนอ · ห้องเรียนโครงการพิเศษฯ เน้นวิทยาศาสตร์ โรงเรียนลือคำหาญวารินชำราบ</div>
+        <h2 id="introTitle">แพลตฟอร์มเว็บเพื่อการศึกษาเชิงวิเคราะห์และแบบจำลองเชิงปฏิสัมพันธ์สำหรับข้อมูลอนุกรมเวลาทางดาราศาสตร์ เพื่อประเมินความเสี่ยงจากเปลวสุริยะต่อดาวเคราะห์นอกระบบ</h2>
+        <p>พัฒนาโดย <b>นายธนวัตน์ ค่ำคูณ</b> และ <b>เด็กหญิงชนาภา ทัดเทียม</b> · บทนำและกรอบนิยามเชิงวิชาการก่อนเข้าสู่ห้องปฏิบัติการจำลอง</p>
+      </div>
+      <button class="w-close" id="closeIntroX" title="ปิดหน้าต่างนี้" style="width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--ink-soft);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center">×</button>
+    </div>
+
+    <!-- แท็บเลือกอ่าน 4 บทเรียน -->
+    <div class="acad-tabs" id="acadTabs">
+      <button class="acad-tab on" data-pane="pane-hz">01 เขตเอื้อชีวิต (HZ)</button>
+      <button class="acad-tab" data-pane="pane-swri">02 สภาพอวกาศ (SWRI)</button>
+      <button class="acad-tab" data-pane="pane-star">03 วิวัฒนาการดาวฤกษ์</button>
+      <button class="acad-tab" data-pane="pane-integ">04 การบูรณาการและข้อจำกัด</button>
+    </div>
+
+    <div class="intro-body">
+      <!-- แท็บ 1: เขตเอื้อชีวิต -->
+      <div class="acad-pane on" id="pane-hz">
+        <section class="acad-sec">
+          <h3><span class="num">01</span>เขตเอื้อชีวิต (Habitable Zone: HZ)</h3>
+          <p><b>นิยามเชิงดาราศาสตร์:</b> ช่วงระยะห่างรอบดาวฤกษ์แม่ที่ดาวเคราะห์หินซึ่งมีองค์ประกอบชั้นบรรยากาศเหมาะสม สามารถได้รับฟลักซ์พลังงานแสงเพียงพอที่จะคงสภาพ <b>น้ำในสถานะของเหลว (Liquid Water)</b> บนพื้นผิวได้อย่างเสถียร</p>
+          <ul>
+            <li><b>Conservative HZ (CHZ — เขตเอื้อชีวิตเชิงอนุรักษ์)</b> ตามแบบจำลอง <b>Kopparapu et al. (2014)</b>: ขอบด้านในกำหนดด้วยขีดจำกัด <i>Runaway Greenhouse</i> (ปรับตามมวลดาวเคราะห์ช่วง 0.1–5 M⊕) และขอบด้านนอกกำหนดด้วยขีดจำกัด <i>Maximum Greenhouse</i></li>
+            <li><b>Optimistic HZ (OHZ — เขตเอื้อชีวิตเชิงผ่อนปรน)</b>: ขอบด้านในอ้างอิงจากภาวะ <i>Recent Venus</i> และขอบด้านนอกอ้างอิงจากภาวะ <i>Early Mars</i> จึงครอบคลุมระยะทางกว้างกว่า CHZ</li>
+            <li><b>ระยะเชิงพลังงานเฉลี่ยตามวงโคจรรี</b>: <span class="formula-chip">d_eff = a(1 − e²)^(1/4)</span> และอุณหภูมิสมดุล <span class="formula-chip">T_eq = 278.6 · ((1 − A)·S)^(1/4) K</span></li>
+            <li><b>ประวัติการสูญเสียน้ำ (Water Loss)</b>: อ้างอิง <b>Luger &amp; Barnes (2015)</b> หากดาวเคราะห์เคยอยู่ด้านในขอบ Runaway ยาวนานเกิน 100 ล้านปี (0.1 Gyr) ในช่วงก่อนลำดับหลัก (PMS) มหาสมุทรอาจระเหยและสูญเสียไฮโดรเจนสู่อวกาศ</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- แท็บ 2: SWRI -->
+      <div class="acad-pane" id="pane-swri">
+        <section class="acad-sec">
+          <h3><span class="num">02</span>ดัชนีความเสี่ยงจากสภาพอวกาศ (Space Weather Risk Index: SWRI)</h3>
+          <p><b>นิยามเชิงดาราศาสตร์:</b> ดัชนีประเมินความรุนแรงของสภาพอวกาศจากปรากฏการณ์เปลวสุริยะ (<b>Stellar Flares</b>) ของดาวฤกษ์แม่ ซึ่งสามารถเร่งกระบวนการกร่อนของชั้นบรรยากาศ (<i>Atmospheric Escape</i>) และลดเสถียรภาพของการเอื้อชีวิตบนดาวเคราะห์</p>
+          <ul>
+            <li><b>พารามิเตอร์จากการสังเกต</b>: ความถี่การเกิด Flare (<span class="formula-chip">f</span> ครั้ง/วัน), ค่าความกว้างเทียบเท่าสูงสุด <span class="formula-chip">ED = Σ(Flux(t) − 1)·Δt</span> (วินาที) จากกราฟแสงที่ปรับฐานแล้ว และความชันการแจกแจงความถี่เปลวสุริยะ (FFD slope <span class="formula-chip">α</span>)</li>
+            <li><b>การลดลงของกิจกรรมตามอายุดาว</b>: คงที่ในช่วงอิ่มตัว <span class="formula-chip">t ≤ t_sat</span> (อิง West et al. 2008) จากนั้นลดลงตามกฎกำลัง <span class="formula-chip">(t / t_sat)^(-γ)</span> และค่า ED สูงสุดลดลงตาม <span class="formula-chip">r^(1/(α−1))</span></li>
+            <li><b>SWRI รายดาวเคราะห์</b>: <span class="formula-chip">X = log₁₀( f · ED · S / (v_esc / v_esc⊕)⁴ )</span> รวมทั้งฟลักซ์รังสีที่ได้รับ (<span class="formula-chip">S</span>) และความเร็วหลุดพ้นของดาวเคราะห์ (<span class="formula-chip">v_esc</span>) โดยมีเกณฑ์แบ่ง Safe &lt; 1.0 ≤ Risky &lt; 2.60 ≤ Danger</li>
+          </ul>
+          <div class="tier-row">
+            <span class="pill ok">Safe Haven — ปลอดภัย</span>
+            <span class="pill warn">Risky — มีความเสี่ยง</span>
+            <span class="pill bad">Danger Zone — อันตรายสูง</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- แท็บ 3: วิวัฒนาการดาวฤกษ์ -->
+      <div class="acad-pane" id="pane-star">
+        <section class="acad-sec">
+          <h3><span class="num">03</span>วิวัฒนาการดาวฤกษ์และผลต่อเขตเอื้อชีวิต</h3>
+          <p>ดาวฤกษ์ไม่ได้ส่องสว่างคงที่ตลอดชีวิต การเปลี่ยนแปลงของความส่องสว่าง (<span class="formula-chip">L</span>) และอุณหภูมิผิว (<span class="formula-chip">T_eff</span>) ทำให้แถบเขตเอื้อชีวิตเคลื่อนที่ตลอดเวลา</p>
+          <ul>
+            <li><b>ช่วงก่อนลำดับหลัก (Pre-Main Sequence: PMS)</b>: ดาวยังหดตัวด้วยแรงโน้มถ่วง ทำให้สว่างกว่าช่วงลำดับหลัก (<span class="formula-chip">L ∝ t^(-0.5)</span>) โดยเฉพาะดาวแคระแดง (M-dwarf) ที่มีช่วง PMS ยาวนานถึงหลายร้อยล้านปี</li>
+            <li><b>ช่วงลำดับหลัก (Main Sequence: MS)</b>: ความส่องสว่างค่อยๆ เพิ่มขึ้นตามแบบจำลอง <b>Gough (1981)</b> ทำให้เขตเอื้อชีวิตขยายตัวและขยับห่างออกจากดาวฤกษ์เรื่อยๆ ตลอดอายุขัย <span class="formula-chip">t_MS ≈ 10 · M^(-2.5) Gyr</span></li>
+            <li><b>การล็อกด้วยแรงไทดัล (Tidal Locking)</b>: ดาวเคราะห์รอบดาวมวลน้อยต้องโคจรใกล้มากเพื่อให้ได้ความอบอุ่น จึงมักถูกล็อกให้หันหน้าเดิมเข้าหาดาวฤกษ์แม่ตลอดเวลา</li>
+            <li><b>จุดสมดุลของดาวแคระส้ม (K-dwarf)</b>: มีอายุขัยยาวนาน สว่างเสถียร และเปลวสุริยะสงบเร็วกว่าดาวแคระแดง จึงเป็นเป้าหมายสำคัญในการค้นหาสิ่งมีชีวิตนอกระบบสุริยะ</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- แท็บ 4: การบูรณาการ -->
+      <div class="acad-pane" id="pane-integ">
+        <section class="acad-sec">
+          <h3><span class="num">04</span>การบูรณาการเพื่อประเมินความเอื้อชีวิต (Integrated Evaluation)</h3>
+          <p>ตัวจำลองนี้ประเมินผลร่วมกันระหว่างศักยภาพเชิงวงโคจร-กายภาพของดาวเคราะห์ กับแรงกดดันจากสภาพอวกาศ เพื่อสรุปโอกาสการอยู่อาศัยอย่างรอบด้าน พร้อมระบบ <b>ควิซหลังการเรียนรู้ (08)</b> และ <b>QR รายงานผลฉบับเต็ม (09)</b></p>
+          <div class="flow-strip">
+            <span class="flow-box">เกณฑ์มาตรฐาน (ดาวหิน + เขต HZ + ประวัติน้ำ)</span>
+            <span class="flow-op">×</span>
+            <span class="flow-box">เกณฑ์สภาพอวกาศ (SWRI)</span>
+            <span class="flow-op">→</span>
+            <span class="pill ok">เอื้อชีวิตได้</span>
+            <span class="pill warn">มีเงื่อนไข</span>
+            <span class="pill bad">ไม่เอื้อชีวิต</span>
+          </div>
+          <ul>
+            <li><b>ฐานการตัดสิน 3 รูปแบบ</b>: <i>เข้มงวด (Strict)</i> ยึดระดับที่แย่กว่าระหว่างดาวฤกษ์กับรายดาวเคราะห์, <i>ตามเล่ม P15</i> ยึดระดับดาวฤกษ์ และ <i>รายดาวเคราะห์</i> ยึดค่าดัชนี X ของดาวเคราะห์แต่ละดวง</li>
+            <li><b>ข้อจำกัดของแบบจำลอง</b>: สมการ Kopparapu แม่นยำช่วง 2,600–7,200 K, เส้นทางวิวัฒนาการเป็นสูตรประมาณ (คลาดเคลื่อน ~10–30%) และยังไม่จำลองสนามแม่เหล็กหรือการพ่นมวลโคโรนา (CME) โดยตรง</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="intro-foot">
+      <span class="hint-mini">รองรับการลาก 1 นิ้วเพื่อเลื่อน และกาง/จีบ 2 นิ้วหรือล้อเมาส์เพื่อซูม · เปิดอ่านซ้ำได้จากปุ่ม "นิยามวิชาการ" มุมขวาบน</span>
+      <button class="btn primary" id="enterLabBtn" style="padding:10px 20px;font-size:13.5px">เข้าสู่ห้องปฏิบัติการจำลอง →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 01 ดาวฤกษ์แม่ -->
+<div class="win" id="w-star" style="width:370px;height:630px">
+  <div class="wh">
+    <div class="w-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg></div>
+    <div class="w-title"><span>ดาวฤกษ์แม่</span><small>เลือกตัวอย่างหรือปรับคุณสมบัติของดาว</small></div>
+    <button class="w-close" title="ปิด">×</button>
+  </div>
+  <div class="wb">
+    <label class="field"><span>ระบบตัวอย่าง</span>
+      <select id="preset" style="width:175px">
+        <option value="custom">กำหนดเอง</option>
+        <option value="sun">ระบบสุริยะ (บ้านของเรา)</option>
+        <option value="trappist">TRAPPIST-1 (flare สมมติ)</option>
+        <option value="proxima">Proxima Centauri (flare สมมติ)</option>
+        <option value="kdwarf">ดาวแคระ K สมมติ</option>
+      </select>
+    </label>
+    <div class="preset-pills" id="presetPills">
+      <button class="ppill on" data-p="sun">ระบบสุริยะ</button>
+      <button class="ppill" data-p="trappist">TRAPPIST-1</button>
+      <button class="ppill" data-p="proxima">Proxima</button>
+      <button class="ppill" data-p="kdwarf">ดาวแคระ K</button>
+    </div>
+
+    <h3>มวลและอายุของดาว</h3>
+    <label class="field"><span>มวล<span class="u">M☉</span></span><input type="number" id="mass" value="1" min="0.08" max="4" step="0.01"></label>
+    <input type="range" id="massR" min="-1.097" max="0.602" step="0.001" value="0">
+    <label class="field"><span>อายุตอนสังเกต<span class="u">Gyr</span></span><input type="number" id="obsAge" value="4.6" min="0.001" step="0.1"></label>
+    <label class="field"><span>อายุที่กำลังจำลอง<span class="u">Gyr</span></span><input type="number" id="age" value="4.6" min="0.001" step="0.1"></label>
+    <div class="note">ค่าความสว่าง อุณหภูมิ และ Flare ที่ใส่จะถือว่าวัดตอน "อายุตอนสังเกต" แล้วระบบจะคาดการณ์ไปยัง "อายุที่กำลังจำลอง" ให้อัตโนมัติ</div>
+
+    <label class="toggle"><span>ใช้ค่า L และ Teff จากการสังเกตโดยตรง</span><input type="checkbox" id="ovr"></label>
+    <div id="ovrBox" style="display:none">
+      <label class="field"><span>ความส่องสว่าง<span class="u">L☉</span></span><input type="number" id="Lin" value="1" step="0.0001" min="0"></label>
+      <label class="field"><span>อุณหภูมิผิว Teff<span class="u">K</span></span><input type="number" id="Tin" value="5772" step="10" min="1000"></label>
+    </div>
+
+    <h3>ขนาดและสี เทียบกับดวงอาทิตย์</h3>
+    <canvas id="starPrev" class="chart" width="330" height="175"></canvas>
+    <div id="starOut"></div>
+  </div>
+</div>
+
+<!-- 02 เปลวสุริยะ & SWRI -->
+<div class="win" id="w-flare" style="width:375px;height:600px">
+  <div class="wh">
+    <div class="w-ico"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg></div>
+    <div class="w-title"><span>เปลวสุริยะ &amp; SWRI</span><small>ประเมินความรุนแรงของสภาพอวกาศ</small></div>
+    <button class="w-close" title="ปิด">×</button>
+  </div>
+  <div class="wb">
+    <h3>ค่าที่วัดได้ตอนสังเกต</h3>
+    <label class="field"><span>ความถี่ Flare<span class="u">ครั้ง/วัน</span></span><input type="number" id="ff" value="0.05" min="0" step="0.1"></label>
+    <label class="field"><span>ED สูงสุด<span class="u">s</span></span><input type="number" id="ed" value="0.02" min="0" step="1"></label>
+    <label class="field"><span>ความชัน FFD<span class="u">α</span></span><input type="number" id="alpha" value="1.8" min="1.2" max="3" step="0.05"></label>
+    <label class="toggle"><span>ให้ Flare เปลี่ยนแปลงตามอายุดาว</span><input type="checkbox" id="evolve" checked></label>
+
+    <h3>วิธีจัดกลุ่มและเกณฑ์การตัดสิน</h3>
+    <label class="field"><span>ระดับดาวฤกษ์</span>
+      <select id="swriMode" style="width:160px">
+        <option value="rule">Rule-based</option>
+        <option value="centroid">Nearest centroid</option>
+      </select>
+    </label>
+    <label class="field"><span>ฐานการตัดสิน</span>
+      <select id="basis" style="width:160px">
+        <option value="strict">เข้มงวด (ยึดค่าที่แย่กว่า)</option>
+        <option value="p15">ตามเล่ม P15</option>
+        <option value="planet">รายดาวเคราะห์</option>
+      </select>
+    </label>
+    <div class="note">ED = Σ(Flux(t) − 1)·Δt คำนวณจาก light curve ที่ normalize แล้ว</div>
+
+    <h3>ผลประเมินระดับดาวฤกษ์ ณ อายุที่จำลอง</h3>
+    <div id="swriOut"></div>
+  </div>
+</div>
+
+<!-- 03 ดาวเคราะห์ -->
+<div class="win" id="w-planets" style="width:395px;height:540px">
+  <div class="wh">
+    <div class="w-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"></circle><path d="M2 12c0-3 4.5-5.5 10-5.5s10 2.5 10 5.5-4.5 5.5-10 5.5"></path></svg></div>
+    <div class="w-title"><span>ดาวเคราะห์ในระบบ</span><small>เพิ่ม แก้ไขวงโคจร มวล และขนาดของดาวเคราะห์</small></div>
+    <button class="w-close" title="ปิด">×</button>
+  </div>
+  <div class="wb">
+    <div id="plist"></div>
+    <button class="btn primary" id="addP" style="width:100%;margin-top:6px">+ เพิ่มดาวเคราะห์ใหม่ (วางไว้กลางเขตเอื้อชีวิต)</button>
+    <div class="note">ปุ่ม "คำนวณรัศมีจากมวล" ใช้ความสัมพันธ์มวล–รัศมีของ Chen &amp; Kipping (2017)</div>
+  </div>
+</div>
+
+<!-- 04 ผลการประเมิน -->
+<div class="win" id="w-results" style="width:860px;height:330px">
+  <div class="wh">
+    <div class="w-ico"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div>
+    <div class="w-title"><span>ผลการประเมินความเอื้อชีวิต</span><small>สรุปโอกาสที่สิ่งมีชีวิตจะอยู่รอดได้บนดาวเคราะห์แต่ละดวง</small></div>
+    <button class="w-close" title="ปิด">×</button>
+  </div>
+  <div class="wb">
+    <div id="planetOut"></div>
+  </div>
+</div>
+
+<!-- 05 วิวัฒนาการตามเวลา -->
+<div class="win" id="w-evo" style="width:680px;height:620px">
+  <div class="wh">
+    <div class="w-ico"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></div>
+    <div class="w-title"><span>วิวัฒนาการตามเวลา</span><small>ดูการเปลี่ยนแปลงของเขตเอื้อชีวิตและ Flare ตลอดอายุขัยดาว</small></div>
+    <button class="w-close" title="ปิด">×</button>
+  </div>
+  <div class="wb">
+    <label class="field"><span>อายุที่กำลังจำลอง <span id="ageLbl" class="pill info" style="margin-left:6px"></span></span></label>
+    <input type="range" id="ageR" min="-3" max="1" step="0.001" value="0.66">
+    <div class="note">เส้นดาวเคราะห์: เขียว / ส้ม / แดง = อยู่ใน CHZ และ SWRI เป็น Safe / Risky / Danger · เทา = นอก CHZ · แถบซ้าย = ช่วง PMS · คลิกบนกราฟเพื่อย้อนหรือเร่งอายุได้เลย</div>
+    <canvas id="evoHZ" class="chart" width="640" height="265" style="cursor:crosshair"></canvas>
+    <div class="note">ความถี่ Flare (สีทอง แกนซ้าย) และ ED สูงสุด (สีฟ้า เส้นประ แกนขวา) · เส้นแนวนอนคือเกณฑ์ 1 และ 4 ครั้ง/วัน</div>
+    <canvas id="evoFl" class="chart" width="640" height="195" style="cursor:crosshair"></canvas>
+  </div>
+</div>
+
+<!-- 06 การจำลองและมุมมอง -->
+<div class="win" id="w-sim" style="width:320px;height:430px">
+  <div class="wh">
+    <div class="w-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
+    <div class="w-title"><span>การจำลองและมุมมอง</span><small>ปรับความเร็ว ซูม และสิ่งที่แสดงบนจอ</small></div>
+    <button class="w-close" title="ปิด">×</button>
+  </div>
+  <div class="wb">
+    <label class="field"><span>ความเร็วเวลา</span><span id="spdLbl" class="u"></span></label>
+    <input type="range" id="speed" min="-1" max="3" step="0.1" value="1">
+    <label class="field"><span>ระดับการซูม</span><span id="zoomLbl" class="u"></span></label>
+    <input type="range" id="zoom" min="-1.3" max="3.7" step="0.01" value="0">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px">
+      <button class="btn primary sm" id="play">หยุด</button>
+      <button class="btn sm" id="reset">รีเซ็ตเวลา</button>
+      <button class="btn sm" id="center">กึ่งกลาง</button>
+    </div>
+
+    <h3>ชั้นการแสดงผล</h3>
+    <label class="toggle"><span>ขนาดดาวฤกษ์ตามสเกลจริง</span><input type="checkbox" id="oTrue"></label>
+    <label class="toggle"><span>แถบเขตเอื้อชีวิต (HZ)</span><input type="checkbox" id="oHz" checked></label>
+    <label class="toggle"><span>เส้นวงโคจร</span><input type="checkbox" id="oOrb" checked></label>
+    <label class="toggle"><span>ป้ายชื่อดาวเคราะห์</span><input type="checkbox" id="oLab" checked></label>
+    <label class="toggle"><span>เอฟเฟกต์คลื่น Flare</span><input type="checkbox" id="oFx" checked></label>
+    <label class="toggle"><span>ดาวพื้นหลังกะพริบ</span><input type="checkbox" id="oTw" checked></label>
+  </div>
+</div>
+
+<!-- 07 บันทึกวิธีคิด -->
+<div class="win" id="w-notes" style="width:560px;height:560px">
+  <div class="wh">
+    <div class="w-ico"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
+    <div class="w-title"><span>บันทึกวิธีคิดและข้อจำกัด</span><small>ที่มาของสมการและแบบจำลองทางดาราศาสตร์</small></div>
+    <button class="w-close" title="ปิด">×</button>
+  </div>
+  <div class="wb notes">
+    <p class="small">สรุปว่าตัวจำลองนี้คิดอะไร คิดอย่างไร และยังมีข้อจำกัดเรื่องใดบ้าง เพื่อให้ใช้งานได้อย่างเข้าใจและระมัดระวัง</p>
+    <h3>ดาวฤกษ์</h3>
+    <ul>
+      <li>Teff และรัศมีอ้างอิงจากตารางดาวแคระลำดับหลัก (Pecaut &amp; Mamajek 2013) แล้วคำนวณความส่องสว่าง L = R²(Teff/5772)⁴</li>
+      <li>ช่วงลำดับหลัก: L เพิ่มขึ้นตามอายุด้วยแบบจำลอง Gough (1981) ปรับตามสัดส่วนอายุ t_MS ≈ 10·M^-2.5 พันล้านปี</li>
+      <li>ช่วงก่อนลำดับหลัก (PMS): L ∝ t^-0.5 ยาวนานประมาณ t_PMS ≈ 0.04·M^-1.6 พันล้านปี</li>
+      <li>สีของดาวคำนวณจาก Teff แบบวัตถุดำ พร้อมขอบมืด (limb darkening) และจุดดับตามระดับกิจกรรม</li>
+    </ul>
+    <h3>เขตเอื้อชีวิต (Habitable Zone)</h3>
+    <ul>
+      <li>ใช้สมการ Kopparapu et al. (2014) โดยขอบ Runaway ปรับตามมวลดาวเคราะห์ในช่วง 0.1–5 M⊕</li>
+      <li>ใช้ระยะพลังงานเฉลี่ยตามวงโคจร d = a(1−e²)^¼</li>
+      <li>แจ้งเตือนความเสี่ยงการสูญเสียน้ำ เมื่อดาวเคยอยู่ด้านในขอบ Runaway นานกว่า 100 ล้านปี (Luger &amp; Barnes 2015)</li>
+    </ul>
+    <h3>สภาพอวกาศ (SWRI)</h3>
+    <ul>
+      <li>ระดับดาวฤกษ์: จัดกลุ่มด้วยเกณฑ์ Rule-based หรือ Nearest centroid ตามเล่มโครงงาน P15 (ความถี่, ED สูงสุด, มวลดาวฤกษ์)</li>
+      <li>การเปลี่ยนแปลงตามอายุ: คงที่จนถึง t_sat (อิง West et al. 2008) จากนั้นลดลงตาม (t/t_sat)^-γ ส่วน ED สูงสุดลดตาม A^(1/(α−1))</li>
+      <li>ระดับรายดาวเคราะห์: X = log₁₀(f·ED·S / (v_esc/v_esc⊕)⁴) เกณฑ์ log(1×10) = 1 และ log(4×100) = 2.6</li>
+    </ul>
+    <h3>ข้อจำกัดที่ยังทำไม่ได้</h3>
+    <ul>
+      <li>เส้นทางวิวัฒนาการดาวเป็นสูตรประมาณ ไม่ใช่ตาราง MIST/Baraffe (คลาดเคลื่อนราว 10–30%)</li>
+      <li>ค่า γ และ t_sat อิงดัชนีกิจกรรมทั่วไป ไม่ได้ fit จากข้อมูล Flare โดยตรง</li>
+      <li>ยังไม่จำลองชั้นบรรยากาศ สนามแม่เหล็ก CME และรังสี XUV โดยตรง</li>
+      <li>สมการ Kopparapu ใช้งานได้แม่นยำในช่วง Teff 2600–7200 K</li>
+      <li>ไม่คำนวณเสถียรภาพวงโคจรและแรงโน้มถ่วงระหว่างดาวเคราะห์</li>
+    </ul>
+    <h3>อภิธานศัพท์ย่อ</h3>
+    <ul>
+      <li><b>CHZ / OHZ</b>: เขตเอื้อชีวิตเชิงอนุรักษ์ (Runaway–Maximum Greenhouse) และเชิงผ่อนปรน (Recent Venus–Early Mars)</li>
+      <li><b>ED (Equivalent Duration)</b>: ระยะเวลาที่ดาวฤกษ์ปกติต้องใช้เพื่อปล่อยพลังงานเทียบเท่าเปลวสุริยะ 1 ครั้ง (หน่วยวินาที)</li>
+      <li><b>t_sat (Saturation Time)</b>: ช่วงอายุที่กิจกรรมแม่เหล็กและเปลวสุริยะของดาวฤกษ์ยังอิ่มตัวอยู่ที่ระดับสูงสุด</li>
+      <li><b>Tidal Locking</b>: ภาวะที่คาบหมุนรอบตัวเองเท่ากับคาบโคจร ทำให้ดาวเคราะห์หันด้านเดิมเข้าหาดาวฤกษ์แม่ตลอดเวลา</li>
+    </ul>
+    <h3>คีย์ลัด</h3>
+    <ul><li><b>1–9</b> เปิด/ปิดหน้าต่าง · <b>Space</b> หยุด/เล่น · <b>C</b> กลับกึ่งกลาง · <b>Esc</b> ปิดทุกหน้าต่าง</li></ul>
+    <div class="sign">
+      พัฒนาโดย นายธนวัตน์ ค่ำคูณ และเด็กหญิงชนาภา ทัดเทียม<br>
+      รายวิชาการศึกษาและการนำเสนอ · ห้องเรียนโครงการพิเศษฯ เน้นวิทยาศาสตร์ โรงเรียนลือคำหาญวารินชำราบ
+    </div>
+  </div>
+</div>
+
+<!-- หน้ารายงานฉบับเต็ม (Overlay / Print View) -->
+<div id="fullReportOverlay" role="dialog" aria-modal="true">
+  <div class="fr-sheet" id="fullReportContent"></div>
+</div>
+
+<!-- Toast แจ้งเตือน -->
+<div id="toast"></div>
+
+<!-- Floating Pill Dock ด้านล่าง -->
+<nav id="dock">
+  <button data-w="w-star"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>ดาวฤกษ์</button>
+  <button data-w="w-flare"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>เปลวสุริยะ</button>
+  <button data-w="w-planets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"></circle><path d="M2 12c0-3 4.5-5.5 10-5.5s10 2.5 10 5.5-4.5 5.5-10 5.5"></path></svg>ดาวเคราะห์</button>
+  <button data-w="w-results"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>ผลประเมิน</button>
+  <button data-w="w-evo"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>วิวัฒนาการ</button>
+  <button data-w="w-sim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>มุมมอง</button>
+  <button data-w="w-notes"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>บันทึกวิธีคิด</button>
+  <button data-w="w-quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>ควิซ</button>
+  <button data-w="w-report"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"></path></svg>QR รายงาน</button>
+</nav>
+
+<script>
+/* ==================== การตั้งค่าแบบจำลอง (คงเดิม 100%) ==================== */
+const CFG = {
+  swri: {
+    rule: { freqSafe: 1.0, freqDanger: 4.0, edRisky: 10, edDanger: 100 },
+    centroid: { mean: [2.0, 50, 0.5], std: [2.0, 80, 0.3], centers: [[0.4, 5, 0.9], [2.5, 40, 0.5], [6.0, 200, 0.2]] },
+    score: { w: [0.5, 0.35, 0.15], freqMax: 8, edMax: 1000 }
+  },
+  activityGamma: 1.0,
+  waterLossGyr: 0.1
+};
+
+/* ==================== สีและฟอนต์ ==================== */
+const MONO = '"IBM Plex Mono","IBM Plex Sans Thai",ui-monospace,monospace';
+const C = {
+  ink: '#f4f0e8', dim: '#8d93a4', faint: '#3d4459', hi: '#ffffff',
+  amber: '#f3ba58', ok: '#7ad19a', warn: '#f0a452', bad: '#eb7366', info: '#86b7e8'
+};
+const FINC = [C.bad, C.warn, C.ok];
+const PCOL = ['#86b7e8', '#f3ba58', '#c7a4e8', '#7ad19a', '#f09278', '#a3b8d9', '#e5cf86', '#76c4b8'];
+
+/* ==================== เครื่องมือช่วยคำนวณ ==================== */
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.min(Math.max(x, a), b);
+const lerp = (a, b, t) => a + (b - a) * t;
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function interpLog(tbl, x, col) {
+  const n = tbl.length;
+  if (x <= tbl[0][0]) return tbl[0][col];
+  if (x >= tbl[n - 1][0]) return tbl[n - 1][col];
+  for (let i = 0; i < n - 1; i++) {
+    if (x <= tbl[i + 1][0]) {
+      const t = (Math.log10(x) - Math.log10(tbl[i][0])) / (Math.log10(tbl[i + 1][0]) - Math.log10(tbl[i][0]));
+      return lerp(tbl[i][col], tbl[i + 1][col], t);
+    }
+  }
+}
+const fmt = (x, n = 3) => {
+  if (x === null || !isFinite(x)) return '–';
+  const ax = Math.abs(x);
+  if (ax !== 0 && (ax < 0.01 || ax >= 1e5)) return x.toExponential(2);
+  return String(+x.toPrecision(n));
+};
+const fmtT = g => g === null || !isFinite(g) ? '–' : g < 1 ? `${fmt(g * 1000)} ล้านปี` : `${fmt(g)} พันล้านปี`;
+const P = (t, c) => `<span class="pill ${c}">${t}</span>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ==================== สีและขนาดดาวฤกษ์ ==================== */
+function kelvinRGB(K) {
+  const t = clamp(K, 1000, 40000) / 100;
+  let r, g, b;
+  if (t <= 66) {
+    r = 255;
+    g = 99.4708025861 * Math.log(t) - 161.1195681661;
+    b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+  } else {
+    r = 329.698727446 * Math.pow(t - 60, -0.1332047592);
+    g = 288.1221695283 * Math.pow(t - 60, -0.0755148492);
+    b = 255;
+  }
+  return [r, g, b].map(v => Math.round(clamp(v, 0, 255)));
+}
+const hexOf = rgb => '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
+
+const MS = [
+  [0.08, 2450, 0.105], [0.09, 2570, 0.117], [0.102, 2810, 0.137], [0.162, 3060, 0.196],
+  [0.23, 3210, 0.274], [0.37, 3410, 0.39], [0.44, 3560, 0.446], [0.50, 3720, 0.50],
+  [0.57, 3850, 0.588], [0.63, 4140, 0.63], [0.70, 4440, 0.70], [0.78, 4760, 0.76],
+  [0.88, 5270, 0.88], [0.98, 5660, 0.94], [1.0, 5772, 1.0], [1.06, 5930, 1.10],
+  [1.33, 6510, 1.47], [1.61, 7220, 1.55], [1.86, 8180, 1.70], [2.18, 9700, 1.90],
+  [3.4, 12300, 2.6], [4.0, 15700, 3.0]
+];
+const SPT = [
+  [2400, 'M9'], [2570, 'M8'], [2680, 'M7'], [2810, 'M6'], [3060, 'M5'], [3210, 'M4'],
+  [3410, 'M3'], [3560, 'M2'], [3680, 'M1'], [3850, 'M0'], [4050, 'K7'], [4440, 'K5'],
+  [4600, 'K4'], [4760, 'K3'], [4990, 'K2'], [5150, 'K1'], [5270, 'K0'], [5560, 'G8'],
+  [5660, 'G5'], [5770, 'G2'], [5920, 'G0'], [6170, 'F8'], [6510, 'F5'], [6820, 'F2'],
+  [7220, 'F0'], [7800, 'A7'], [8180, 'A5'], [8840, 'A2'], [9700, 'A0'], [11400, 'B9'],
+  [12300, 'B8'], [15700, 'B5'], [20600, 'B2'], [31400, 'B0']
+];
+function spType(T) {
+  let b = SPT[0];
+  for (const s of SPT) if (Math.abs(s[0] - T) < Math.abs(b[0] - T)) b = s;
+  return b[1];
+}
+const TSAT = [
+  [0.08, 8], [0.1, 8], [0.16, 7], [0.23, 4.5], [0.36, 2], [0.44, 1.2],
+  [0.57, 0.8], [0.8, 0.3], [1.0, 0.15], [1.5, 0.1], [4, 0.05]
+];
+const tSat = M => interpLog(TSAT, M, 1);
+
+/* ==================== วิวัฒนาการดาวฤกษ์ ==================== */
+const gG = phi => 1.4 / (1 + 0.4 * (1 - phi / 0.457));
+function stellarModel(M, t) {
+  const Tref = interpLog(MS, M, 1), Rref = interpLog(MS, M, 2);
+  const Lref = Rref * Rref * Math.pow(Tref / 5772, 4);
+  const tms = 10 * Math.pow(M, -2.5), tp = 0.04 * Math.pow(M, -1.6);
+  const phiRef = Math.min(4.6 / tms, 0.457);
+  const Lz = Lref / gG(phiRef), Tz = Tref * Math.pow(1 / gG(phiRef), 0.08);
+  let L, T, phase;
+  if (t < tp) {
+    const x = Math.max(t, 0.001) / tp;
+    L = Lz * Math.pow(x, -0.5);
+    T = Tz * Math.pow(x, M > 0.5 ? 0.06 : 0.02);
+    phase = 'PMS';
+  } else {
+    const phi = Math.min((t - tp) / tms, 1);
+    L = Lz * gG(phi);
+    T = Tz * Math.pow(gG(phi), 0.08);
+    phase = (t - tp) > tms ? 'POST' : 'MS';
+  }
+  return { L, T, R: Math.sqrt(L) * Math.pow(5772 / T, 2), tms, tp, phase };
+}
+const PHASE = { PMS: 'ก่อนลำดับหลัก (PMS)', MS: 'ลำดับหลัก', POST: 'พ้นลำดับหลัก' };
+
+/* ==================== เขตเอื้อชีวิต (Kopparapu 2014) ==================== */
+const KOPP = {
+  rv: [1.776, 2.136e-4, 2.533e-8, -1.332e-11, -3.097e-15],
+  rg1: [1.107, 1.332e-4, 1.580e-8, -8.308e-12, -1.931e-15],
+  rg01: [0.990, 1.209e-4, 1.404e-8, -7.418e-12, -1.713e-15],
+  rg5: [1.188, 1.433e-4, 1.707e-8, -8.968e-12, -2.084e-15],
+  mg: [0.356, 6.171e-5, 1.698e-9, -3.198e-12, -5.575e-16],
+  em: [0.320, 5.547e-5, 1.526e-9, -2.874e-12, -5.011e-16]
+};
+function seff(c, T) {
+  const t = clamp(T, 2600, 7200) - 5780;
+  return c[0] + c[1] * t + c[2] * t * t + c[3] * t ** 3 + c[4] * t ** 4;
+}
+function seffRG(T, mp) {
+  const lm = Math.log10(clamp(mp, 0.1, 5));
+  return lm <= 0
+    ? lerp(seff(KOPP.rg01, T), seff(KOPP.rg1, T), lm + 1)
+    : lerp(seff(KOPP.rg1, T), seff(KOPP.rg5, T), lm / Math.log10(5));
+}
+function hz(L, T, mp = 1) {
+  return {
+    rv: Math.sqrt(L / seff(KOPP.rv, T)),
+    rg: Math.sqrt(L / seffRG(T, mp)),
+    mg: Math.sqrt(L / seff(KOPP.mg, T)),
+    em: Math.sqrt(L / seff(KOPP.em, T))
+  };
+}
+
+/* ==================== ดาวเคราะห์ ==================== */
+function tLockYr(aAU, Ms, mp, rp) {
+  const G = 6.674e-11, a = aAU * 1.496e11, M = Ms * 1.989e30, m = mp * 5.972e24, R = rp * 6.371e6;
+  const w = 2 * Math.PI / 43200, I = 0.33 * m * R * R;
+  return w * Math.pow(a, 6) * I * 100 / (3 * G * M * M * 0.3 * Math.pow(R, 5)) / 3.156e7;
+}
+function radiusFromMass(m) {
+  if (m < 2.04) return 1.008 * Math.pow(m, 0.279);
+  if (m < 132) return 0.808 * Math.pow(m, 0.589);
+  return 14.3 * Math.pow(m / 132, -0.044);
+}
+function kepler(M, e) {
+  let E = e < 0.8 ? M : Math.PI;
+  for (let k = 0; k < 30; k++) {
+    const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    E -= d;
+    if (Math.abs(d) < 1e-10) break;
+  }
+  return E;
+}
+
+/* ==================== SWRI ==================== */
+const LV = [
+  ['Safe Haven — ปลอดภัย', 'ok'],
+  ['Risky — มีความเสี่ยง', 'warn'],
+  ['Danger Zone — อันตรายสูง', 'bad']
+];
+const LVS = [['Safe', 'ok'], ['Risky', 'warn'], ['Danger', 'bad']];
+
+function swriScore(f, ed, M) {
+  const c = CFG.swri.score;
+  const a = Math.min(f / c.freqMax, 1);
+  const b = Math.min(Math.log10(1 + ed) / Math.log10(1 + c.edMax), 1);
+  const h = clamp((1 - M) / 0.92, 0, 1);
+  return 100 * (c.w[0] * a + c.w[1] * b + c.w[2] * h);
+}
+function classifySWRI(f, ed, M, mode) {
+  if (mode === 'centroid') {
+    const c = CFG.swri.centroid;
+    const z = v => v.map((q, i) => (q - c.mean[i]) / c.std[i]);
+    const zx = z([f, ed, M]);
+    const order = c.centers.map((_, i) => i).sort((i, j) => c.centers[i][0] - c.centers[j][0]);
+    let lvl = 0, bd = Infinity;
+    order.forEach((ci, rank) => {
+      const zc = z(c.centers[ci]);
+      const d = Math.hypot(...zc.map((q, i) => q - zx[i]));
+      if (d < bd) { bd = d; lvl = rank; }
+    });
+    return { lvl, why: `z = [${zx.map(v => v.toFixed(2)).join(', ')}] ใกล้ centroid กลุ่มนี้ที่สุด (ระยะ ${bd.toFixed(2)})`, score: swriScore(f, ed, M) };
+  }
+  const r = CFG.swri.rule;
+  let lvl, why;
+  if (f > r.freqDanger || ed >= r.edDanger) {
+    lvl = 2; why = `ความถี่ > ${r.freqDanger} ครั้ง/วัน หรือ ED ≥ ${r.edDanger} s`;
+  } else if (f >= r.freqSafe || ed >= r.edRisky) {
+    lvl = 1; why = `ความถี่ ${r.freqSafe}–${r.freqDanger} ครั้ง/วัน หรือ ED ≥ ${r.edRisky} s`;
+  } else {
+    lvl = 0; why = `ความถี่ < ${r.freqSafe} ครั้ง/วัน และ ED < ${r.edRisky} s`;
+  }
+  return { lvl, why, score: swriScore(f, ed, M) };
+}
+function planetSWRI(f, ed, flux, mp, rp) {
+  const v4 = Math.pow(mp / rp, 2), r = CFG.swri.rule;
+  const X = Math.log10(Math.max(f * ed * flux, 1e-9) / v4);
+  const lo = Math.log10(r.freqSafe * r.edRisky), hi = Math.log10(r.freqDanger * r.edDanger);
+  return { X, lvl: X < lo ? 0 : X < hi ? 1 : 2 };
+}
+const combine = (s, p) => S.basis === 'p15' ? s : S.basis === 'planet' ? p : Math.max(s, p);
+const activity = (t, M) => { const ts = tSat(M); return t <= ts ? 1 : Math.pow(t / ts, -CFG.activityGamma); };
+function flareAt(t) {
+  if (!S.evolve) return { f: S.f0, ed: S.ed0, r: 1 };
+  const r = activity(t, S.M) / activity(S.obsAge, S.M);
+  return { f: S.f0 * r, ed: S.ed0 * Math.pow(r, 1 / (S.alpha - 1)), r };
+}
+
+/* ==================== สถานะ ==================== */
+let S = {}, planets = [], simT = 0, playing = true, flares = [], flareCount = 0;
+let last = performance.now(), pan = { x: 0, y: 0 }, zoom = 1, TW = [], dpr = 1, zTop = 25;
+let planetScreenPos = [], hoverIdx = -1, mousePos = { x: -999, y: -999 };
+
+const PRESETS = {
+  sun: {
+    mass: 1, age: 4.6, ovr: false, freq: 0.05, ed: 0.02,
+    planets: [
+      { name: 'Venus', a: 0.723, e: 0.007, m: 0.815, r: 0.949, A: 0.76 },
+      { name: 'Earth', a: 1, e: 0.017, m: 1, r: 1, A: 0.3 },
+      { name: 'Mars', a: 1.524, e: 0.093, m: 0.107, r: 0.532, A: 0.25 },
+      { name: 'Jupiter', a: 5.203, e: 0.049, m: 317.8, r: 11.21, A: 0.34 }
+    ]
+  },
+  trappist: {
+    mass: 0.09, age: 7.6, ovr: true, L: 0.000553, T: 2566, freq: 3, ed: 30,
+    planets: [
+      { name: 'd', a: 0.02227, e: 0.008, m: 0.388, r: 0.788, A: 0.3 },
+      { name: 'e', a: 0.02925, e: 0.005, m: 0.692, r: 0.92, A: 0.3 },
+      { name: 'f', a: 0.03849, e: 0.01, m: 1.039, r: 1.045, A: 0.3 },
+      { name: 'g', a: 0.04683, e: 0.002, m: 1.321, r: 1.129, A: 0.3 }
+    ]
+  },
+  proxima: {
+    mass: 0.122, age: 4.85, ovr: true, L: 0.00155, T: 3042, freq: 6, ed: 300,
+    planets: [{ name: 'Proxima b', a: 0.0485, e: 0.02, m: 1.07, r: 1.1, A: 0.3 }]
+  },
+  kdwarf: {
+    mass: 0.75, age: 3, ovr: false, freq: 0.5, ed: 5,
+    planets: [{ name: 'K-b', a: 0.65, e: 0.05, m: 1.5, r: 1.15, A: 0.3 }]
+  }
+};
+
+/* ==================== คำนวณหลัก ==================== */
+function readInputs() {
+  S.M = clamp(+$('mass').value || 1, 0.08, 4);
+  S.age = Math.max(+$('age').value || 0.001, 0.001);
+  S.obsAge = Math.max(+$('obsAge').value || S.age, 0.001);
+  S.ovr = $('ovr').checked;
+  S.Lobs = Math.max(+$('Lin').value || 1e-7, 1e-7);
+  S.Tobs = Math.max(+$('Tin').value || 1000, 1000);
+  S.f0 = Math.max(+$('ff').value || 0, 0);
+  S.ed0 = Math.max(+$('ed').value || 0, 0);
+  S.alpha = clamp(+$('alpha').value || 1.8, 1.2, 3);
+  S.evolve = $('evolve').checked;
+  S.swriMode = $('swriMode').value;
+  S.basis = $('basis').value;
+}
+function starAt(t) {
+  const m = stellarModel(S.M, t), L = m.L * S.kL, T = m.T * S.kT;
+  return { L, T, R: Math.sqrt(L) * Math.pow(5772 / T, 2), phase: m.phase };
+}
+function buildTrack() {
+  const tEnd = Math.min(S.tp + S.tms, 20), N = 360, t0 = 0.001;
+  S.tEnd = tEnd;
+  S.track = [];
+  for (let i = 0; i < N; i++) {
+    const t = t0 * Math.pow(tEnd / t0, i / (N - 1));
+    const st = starAt(t), fl = flareAt(t);
+    S.track.push({ t, L: st.L, T: st.T, f: fl.f, ed: fl.ed, sl: classifySWRI(fl.f, fl.ed, S.M, S.swriMode).lvl, hz: hz(st.L, st.T, 1) });
+  }
+}
+function planetTrack(dEff, mp, rp) {
+  return S.track.map(k => {
+    const flux = k.L / (dEff * dEff), rg = Math.sqrt(k.L / seffRG(k.T, mp));
+    const zone = dEff < k.hz.rv ? 0 : dEff < rg ? 1 : dEff <= k.hz.mg ? 2 : dEff <= k.hz.em ? 3 : 4;
+    return { zone, lvl: combine(k.sl, planetSWRI(k.f, k.ed, flux, mp, rp).lvl) };
+  });
+}
+function summarize(tr) {
+  const tk = S.track, n = tk.length;
+  let i0 = tk.findIndex(k => k.t >= S.age);
+  if (i0 < 0) i0 = n - 1;
+  let hotPast = 0, hab = 0, habLeft = 0, lastBad = -1;
+  for (let i = 0; i < n; i++) {
+    const dt = (tk[Math.min(i + 1, n - 1)].t - tk[Math.max(i - 1, 0)].t) / 2;
+    const t = tk[i].t, z = tr[i].zone;
+    if (z <= 1 && t <= S.age) hotPast += dt;
+    if (z === 2 && tr[i].lvl < 2) { hab += dt; if (t > S.age) habLeft += dt; }
+    if (tr[i].lvl > 0) lastBad = i;
+  }
+  let chz = null;
+  if (tr[i0].zone === 2) {
+    let s = i0, e = i0;
+    while (s > 0 && tr[s - 1].zone === 2) s--;
+    while (e < n - 1 && tr[e + 1].zone === 2) e++;
+    chz = { start: tk[s].t, end: tk[e].t, toEnd: e === n - 1 };
+  }
+  const safeAt = lastBad < 0 ? 0 : lastBad === n - 1 ? null : tk[lastBad + 1].t;
+  return { hotPast, hab, habLeft, chz, safeAt };
+}
+function evalPlanet(p) {
+  const a = Math.max(p.a, 1e-4), e = clamp(p.e, 0, 0.95), mp = Math.max(p.m, 0.01), rp = Math.max(p.r, 0.05);
+  const st = S.cur, why = [];
+  const h = hz(st.L, st.T, mp), dEff = a * Math.pow(1 - e * e, 0.25), flux = st.L / (dEff * dEff);
+  const Teq = 278.6 * Math.pow(Math.max(1 - p.A, 0) * flux, 0.25);
+  const P_days = 365.25 * Math.sqrt(a ** 3 / S.M);
+  const zone = dEff < h.rv ? 0 : dEff < h.rg ? 1 : dEff <= h.mg ? 2 : dEff <= h.em ? 3 : 4;
+  const excursion = a * (1 - e) < h.rv || a * (1 + e) > h.em;
+  const size = mp < 0.1 ? 'SMALL' : (rp <= 1.6 && mp <= 10) ? 'ROCKY' : 'GAS';
+  const tl = tLockYr(a, S.M, mp, rp), locked = tl < S.age * 1e9;
+  const ps = planetSWRI(S.fl.f, S.fl.ed, flux, mp, rp), lvl = combine(S.sw.lvl, ps.lvl);
+  const tr = planetTrack(dEff, mp, rp), sm = summarize(tr);
+  let std;
+  if (S.phase === 'POST') { std = 0; why.push('ดาวฤกษ์พ้นลำดับหลักแล้ว'); }
+  else if (size !== 'ROCKY') { std = 0; why.push(size === 'GAS' ? 'ไม่ใช่ดาวหิน' : 'มวลน้อยเกินจะเก็บบรรยากาศ'); }
+  else if (zone === 2) { std = excursion ? 1 : 2; if (excursion) why.push('วงโคจรรีจนหลุด HZ บางช่วง'); }
+  else if (zone === 1 || zone === 3) { std = 1; why.push('อยู่ใน HZ แบบผ่อนปรนเท่านั้น'); }
+  else { std = 0; why.push(zone === 0 ? 'ร้อนเกินไป' : 'เย็นเกินไป'); }
+  if (std > 0 && S.phase === 'PMS') why.push('ดาวฤกษ์ยังอยู่ในช่วง PMS');
+  if (std === 2 && sm.chz && !sm.chz.toEnd && sm.chz.end - S.age < 1) { std = 1; why.push('จะหลุด CHZ ภายใน < 1 พันล้านปี'); }
+  if (std > 0 && zone >= 1 && sm.hotPast > CFG.waterLossGyr) { std = Math.min(std, 1); why.push(`เคยอยู่ในขอบ Runaway ~${fmtT(sm.hotPast)} เสี่ยงเสียน้ำ`); }
+  if (locked) why.push('น่าจะถูกล็อกด้วยแรงไทดัล');
+  if (lvl === 2) why.push('Flare ระดับ Danger');
+  else if (lvl === 1) why.push('Flare ระดับ Risky');
+  const sp = 2 - lvl;
+  return { flux, Teq, P: P_days, dEff, zone, size, tl, locked, ps, lvl, tr, sm, std, sp, fin: Math.min(std, sp), why };
+}
+function recompute() {
+  readInputs();
+  const m0 = stellarModel(S.M, S.obsAge);
+  S.kL = S.ovr ? S.Lobs / m0.L : 1;
+  S.kT = S.ovr ? S.Tobs / m0.T : 1;
+  S.tms = m0.tms; S.tp = m0.tp;
+  S.cur = starAt(S.age); S.phase = S.cur.phase;
+  S.hz0 = hz(S.cur.L, S.cur.T, 1);
+  S.fl = flareAt(S.age);
+  S.sw = classifySWRI(S.fl.f, S.fl.ed, S.M, S.swriMode);
+  S.act = clamp(Math.log10(1 + S.fl.f) / Math.log10(9), 0, 1);
+  buildTrack();
+  S.res = planets.map(evalPlanet);
+  $('ageR').max = Math.log10(Math.max(S.tEnd, 0.01)).toFixed(3);
+  $('ageR').value = Math.log10(S.age);
+  $('ageLbl').textContent = fmtT(S.age);
+  renderStar(); renderFlare(); renderResults(); drawEvo();
+  if ($('w-report') && $('w-report').classList.contains('open')) renderQR();
+}
+
+/* ==================== แสดงผลในหน้าต่าง ==================== */
+const ZONE = [['ร้อนเกินไป', 'bad'], ['OHZ ขอบใน', 'warn'], ['Conservative HZ', 'ok'], ['OHZ ขอบนอก', 'warn'], ['เย็นเกินไป', 'bad']];
+const SIZE = { ROCKY: ['ดาวหิน', 'ok'], SMALL: ['เล็กเกินไป', 'warn'], GAS: ['ก๊าซ/Mini-Neptune', 'bad'] };
+const V3 = [['ไม่ผ่าน', 'bad'], ['มีเงื่อนไข', 'warn'], ['ผ่าน', 'ok']];
+const FIN = [['ไม่เอื้อชีวิต', 'bad'], ['เอื้อชีวิตแบบมีเงื่อนไข', 'warn'], ['เอื้อชีวิตได้', 'ok']];
+
+function renderStar() {
+  const st = S.cur, hex = hexOf(kelvinRGB(st.T)), h = S.hz0, w = [];
+  const sp = spType(st.T);
+  if (st.T < 2600 || st.T > 7200) w.push('Teff อยู่นอกช่วง 2600–7200 K ของสมการ Kopparapu (ระบบตัดค่าที่ขอบ)');
+  if (S.phase === 'POST') w.push('อายุเกินช่วงลำดับหลักแล้ว');
+  if (S.phase === 'PMS') w.push('ดาวยังอยู่ในช่วงก่อนลำดับหลัก ยังหดตัวและสว่างกว่าตอนเข้าสู่ลำดับหลัก');
+
+  const humanDesc = S.phase === 'POST'
+    ? `ดาวดวงนี้พ้นวัยลำดับหลักแล้ว สภาพแวดล้อมเปลี่ยนแปลงรุนแรง`
+    : S.M < 0.45
+      ? `ดาวแคระแดงชนิด ${sp} ให้แสงอุ่นสลัวและมีอายุขัยยาวนานมาก แต่เขตเอื้อชีวิตจะอยู่ใกล้ตัวดาวมาก`
+      : S.M < 0.85
+        ? `ดาวแคระส้มชนิด ${sp} ส่องสว่างนุ่มนวลและเสถียร เหมาะสมมากสำหรับการพัฒนาของสิ่งมีชีวิตระยะยาว`
+        : S.M <= 1.25
+          ? `ดาวคล้ายดวงอาทิตย์ชนิด ${sp} ให้พลังงานสมดุล เขตเอื้อชีวิตอยู่ห่างในระยะที่ดาวเคราะห์ไม่ถูกล็อกไทดัล`
+          : `ดาวมวลมากชนิด ${sp} สว่างจ้าและร้อนจัด แต่เผาผลาญเชื้อเพลิงเร็วและมีอายุขัยสั้น`;
+
+  $('starOut').innerHTML = `
+    <div class="human-box">${humanDesc}</div>
+    <table class="kv">
+      <tr><td>ชนิดสเปกตรัม</td><td>${sp}${S.phase === 'MS' ? 'V' : S.phase === 'PMS' ? ' (PMS)' : ' (evolved)'}</td></tr>
+      <tr><td>สีของดาว</td><td><span class="dot" style="background:${hex};width:11px;height:11px"></span>${hex}</td></tr>
+      <tr><td>อุณหภูมิผิว Teff</td><td>${Math.round(st.T)} K</td></tr>
+      <tr><td>ความส่องสว่าง</td><td>${fmt(st.L, 4)} L☉</td></tr>
+      <tr><td>รัศมี</td><td>${fmt(st.R)} R☉ · ${fmt(st.R * 109.1)} R⊕</td></tr>
+      <tr><td>สถานะ</td><td>${PHASE[S.phase]}</td></tr>
+      <tr><td>ช่วง PMS / ลำดับหลัก</td><td>${fmtT(S.tp)} / ${S.tms > 100 ? '>100 พันล้านปี' : fmtT(S.tms)}</td></tr>
+      <tr><td>Optimistic HZ</td><td>${fmt(h.rv)} – ${fmt(h.em)} AU</td></tr>
+      <tr><td>Conservative HZ</td><td>${fmt(h.rg)} – ${fmt(h.mg)} AU</td></tr>
+    </table>
+    ${w.map(x => `<div class="note">${P('หมายเหตุ', 'warn')} ${x}</div>`).join('')}
+  `;
+}
+
+function renderFlare() {
+  const L = LV[S.sw.lvl];
+  const barCol = S.sw.lvl === 0 ? C.ok : S.sw.lvl === 1 ? C.warn : C.bad;
+  const humanSwri = S.sw.lvl === 0
+    ? 'สภาพอวกาศค่อนข้างสงบ เปลวสุริยะไม่รุนแรงพอที่จะทำลายชั้นบรรยากาศของดาวเคราะห์หิน'
+    : S.sw.lvl === 1
+      ? 'มีการปะทุของเปลวสุริยะเป็นระยะ ดาวเคราะห์ควรมีสนามแม่เหล็กและชั้นบรรยากาศที่แข็งแรงพอ'
+      : 'เปลวสุริยะรุนแรงและถี่มาก เสี่ยงต่อการพัดพาชั้นบรรยากาศและทำลายสิ่งมีชีวิตบนพื้นผิว';
+
+  $('swriOut').innerHTML = `
+    <div class="swri-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        ${P(L[0], L[1])}
+        <span class="small" style="font-family:var(--mono)">คะแนน ${S.sw.score.toFixed(1)} / 100</span>
+      </div>
+      <div class="score-bar"><div class="score-fill" style="width:${clamp(S.sw.score, 2, 100)}%;background:${barCol}"></div></div>
+      <div class="small" style="margin-top:8px;color:var(--ink-soft)">${humanSwri}</div>
+    </div>
+    <div class="note">${S.sw.why}</div>
+    <table class="kv">
+      <tr><td>ความถี่ Flare</td><td>${fmt(S.fl.f)} ครั้ง/วัน</td></tr>
+      <tr><td>ED สูงสุด</td><td>${fmt(S.fl.ed)} s</td></tr>
+      <tr><td>พลังงานสูงสุด ≈ ED×L</td><td>${(S.fl.ed * S.cur.L * 3.828e33).toExponential(2)} erg</td></tr>
+      <tr><td>มวลดาวฤกษ์</td><td>${fmt(S.M)} M☉</td></tr>
+      <tr><td>ช่วงกิจกรรมอิ่มตัว t_sat</td><td>${fmtT(tSat(S.M))}</td></tr>
+      <tr><td>กิจกรรมเทียบตอนสังเกต</td><td>×${fmt(S.fl.r)}</td></tr>
+      <tr><td>คะแนน SWRI ต่อเนื่อง*</td><td>${S.sw.score.toFixed(1)} / 100</td></tr>
+    </table>
+    <p class="small" style="margin-top:8px">* สูตรถ่วงน้ำหนักที่เสนอเพิ่ม ใช้ดูแนวโน้มเท่านั้น · พลังงานคิดจาก L รวม จึงเป็นค่าประมาณ</p>
+  `;
+}
+
+function renderResults() {
+  if (!planets.length) {
+    $('planetOut').innerHTML = '<div class="human-box">ยังไม่มีดาวเคราะห์ในระบบ — ลองเพิ่มดาวเคราะห์ดวงแรกได้ที่หน้าต่าง "ดาวเคราะห์"</div>';
+    return;
+  }
+  const r0 = CFG.swri.rule;
+  const goodCount = S.res.filter(r => r.fin === 2).length;
+  const condCount = S.res.filter(r => r.fin === 1).length;
+  const sumCls = goodCount > 0 ? 'ok-box' : condCount > 0 ? 'warn-box' : 'bad-box';
+  const sumTxt = goodCount > 0
+    ? `เยี่ยมเลย! พบดาวเคราะห์ที่ <b>เอื้อชีวิตได้เต็มที่ ${goodCount} ดวง</b>${condCount > 0 ? ` และเอื้อชีวิตแบบมีเงื่อนไขอีก ${condCount} ดวง` : ''}`
+    : condCount > 0
+      ? `ระบบนี้มีดาวเคราะห์ที่ <b>เอื้อชีวิตแบบมีเงื่อนไข ${condCount} ดวง</b> แต่ยังมีปัจจัยเสี่ยงที่ต้องระวัง`
+      : 'ยังไม่มีดาวเคราะห์ดวงใดที่เอื้อต่อสิ่งมีชีวิตในตอนนี้ ลองปรับระยะวงโคจรหรือลดความรุนแรงของ Flare ดูสิ';
+
+  $('planetOut').innerHTML = `
+    <div class="human-box ${sumCls}" style="margin-top:0">${sumTxt}</div>
+    <table>
+      <thead>
+        <tr>
+          <th>ดาว</th><th>a (AU)</th><th>คาบ (วัน)</th><th>S (S⊕)</th><th>Teq</th>
+          <th>เขต HZ</th><th>ชนิด</th><th>Tidal lock</th><th>SWRI รายดาว</th>
+          <th>ช่วงเอื้อชีวิต</th><th>มาตรฐาน</th><th>SWRI</th><th style="text-align:left">สรุปผล</th>
+        </tr>
+      </thead>
+      <tbody>
+      ${planets.map((p, i) => {
+        const r = S.res[i], sm = r.sm;
+        const tC = Math.round(r.Teq - 273.15);
+        const life = `${fmtT(sm.hab)}<br><span class="small">เหลือ ${fmtT(sm.habLeft)}${sm.safeAt === null ? ' · ไม่ลดถึง Safe' : sm.safeAt > 0 ? ` · Safe เมื่อ ${fmtT(sm.safeAt)}` : ''}</span>`;
+        return `<tr>
+          <td><span class="dot" style="background:${PCOL[i % PCOL.length]}"></span><b>${esc(p.name)}</b></td>
+          <td>${fmt(p.a)}</td>
+          <td>${fmt(r.P)}</td>
+          <td>${fmt(r.flux)}</td>
+          <td>${Math.round(r.Teq)} K<br><span class="small">${tC > 0 ? '+' : ''}${tC} °C</span></td>
+          <td>${P(...ZONE[r.zone])}</td>
+          <td>${P(...SIZE[r.size])}</td>
+          <td>${r.locked ? P('ล็อกแล้ว', 'warn') : P('ยังหมุน', 'ok')}<br><span class="small">~${fmt(r.tl)} ปี</span></td>
+          <td>${P(...LVS[r.ps.lvl])}<br><span class="small">X = ${r.ps.X.toFixed(2)}</span></td>
+          <td>${life}</td>
+          <td>${P(...V3[r.std])}</td>
+          <td>${P(...V3[r.sp])}</td>
+          <td class="l">${P(...FIN[r.fin])}${r.why.length ? `<br><span class="small">${r.why.join(' · ')}</span>` : ''}</td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:10px">เกณฑ์ X: Safe &lt; ${Math.log10(r0.freqSafe * r0.edRisky).toFixed(2)} ≤ Risky &lt; ${Math.log10(r0.freqDanger * r0.edDanger).toFixed(2)} ≤ Danger · ฐานการตัดสิน: ${$('basis').selectedOptions[0].text}</p>
+  `;
+}
+
+function renderEditor() {
+  const fld = (i, k, lab, v, st) => `<div><label>${lab}</label><input type="number" step="${st}" min="0" data-i="${i}" data-k="${k}" value="${v}"></div>`;
+  $('plist').innerHTML = planets.map((p, i) => {
+    const col = PCOL[i % PCOL.length];
+    return `<div class="planet-card">
+      <div class="planet-top">
+        <span class="p-avatar" style="background:${col};color:${col}"></span>
+        <input type="text" data-i="${i}" data-k="name" value="${esc(p.name)}" style="flex:1" placeholder="ชื่อดาวเคราะห์">
+        <button class="btn sm" data-rad="${i}" title="คำนวณรัศมีจากมวล">R จากมวล</button>
+        <button class="btn del" data-del="${i}" title="ลบดาวเคราะห์">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>
+        </button>
+      </div>
+      <div class="row">
+        ${fld(i, 'a', 'ระยะ a (AU)', p.a, 0.001)}
+        ${fld(i, 'e', 'ความรี e', p.e, 0.01)}
+        ${fld(i, 'A', 'Albedo', p.A, 0.01)}
+        ${fld(i, 'm', 'มวล (M⊕)', p.m, 0.01)}
+        ${fld(i, 'r', 'รัศมี (R⊕)', p.r, 0.01)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ==================== กราฟวิวัฒนาการ ==================== */
+function axesTime(c, W, H, pl, pr, pt, pb, X, lt0, lt1) {
+  c.strokeStyle = 'rgba(255,248,235,.16)';
+  c.lineWidth = 1;
+  c.strokeRect(pl + .5, pt + .5, W - pl - pr, H - pt - pb);
+  c.font = `10px ${MONO}`;
+  c.textAlign = 'center';
+  for (let e = Math.ceil(lt0); e <= Math.floor(lt1); e++) {
+    const v = 10 ** e, x = X(v);
+    c.strokeStyle = 'rgba(255,248,235,.06)';
+    c.beginPath(); c.moveTo(x, pt); c.lineTo(x, H - pb); c.stroke();
+    c.fillStyle = C.dim;
+    c.fillText(v < 1 ? `${Math.round(v * 1000)} Myr` : `${v} Gyr`, x, H - pb + 14);
+  }
+}
+function logTicks(a, b) {
+  const out = [], dec = Math.log10(b / a) > 3 ? [1] : [1, 2, 5];
+  for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(b)); e++)
+    for (const m of dec) { const v = m * 10 ** e; if (v >= a && v <= b) out.push(v); }
+  return out;
+}
+function nowLine(c, x, pt, yb) {
+  c.save();
+  c.setLineDash([4, 3]);
+  c.strokeStyle = 'rgba(243,186,88,.9)';
+  c.beginPath(); c.moveTo(x, pt); c.lineTo(x, yb); c.stroke();
+  c.fillStyle = C.amber;
+  c.font = `10px ${MONO}`;
+  c.textAlign = 'left';
+  c.fillText('ปัจจุบัน', x + 4, pt + 12);
+  c.restore();
+}
+function drawEvo() {
+  if (!S.track || !$('w-evo').classList.contains('open')) return;
+  const tk = S.track, t0 = tk[0].t, t1 = tk[tk.length - 1].t, lt0 = Math.log10(t0), lt1 = Math.log10(t1);
+  {
+    const cv = $('evoHZ'), c = cv.getContext('2d'), W = cv.width, H = cv.height, pl = 52, pr = 14, pt = 10, pb = 24;
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = '#070a12'; c.fillRect(0, 0, W, H);
+    let dmin = Infinity, dmax = 0;
+    tk.forEach(k => { dmin = Math.min(dmin, k.hz.rv); dmax = Math.max(dmax, k.hz.em); });
+    S.res.forEach(r => { dmin = Math.min(dmin, r.dEff); dmax = Math.max(dmax, r.dEff); });
+    dmin *= 0.6; dmax *= 1.6;
+    const ld0 = Math.log10(dmin), ld1 = Math.log10(dmax);
+    const X = t => pl + (Math.log10(t) - lt0) / (lt1 - lt0) * (W - pl - pr);
+    const Y = d => H - pb - (clamp(Math.log10(d), ld0, ld1) - ld0) / (ld1 - ld0) * (H - pt - pb);
+
+    if (S.tp > t0) {
+      const xp = X(Math.min(S.tp, t1));
+      c.fillStyle = 'rgba(255,248,235,.045)';
+      c.fillRect(pl, pt, xp - pl, H - pt - pb);
+      c.fillStyle = C.dim; c.font = `10px ${MONO}`; c.textAlign = 'left';
+      c.fillText('PMS', pl + 5, H - pb - 6);
+    }
+    const band = (lo, hi, col) => {
+      c.beginPath();
+      tk.forEach((k, i) => i ? c.lineTo(X(k.t), Y(k.hz[hi])) : c.moveTo(X(k.t), Y(k.hz[hi])));
+      for (let i = tk.length - 1; i >= 0; i--) c.lineTo(X(tk[i].t), Y(tk[i].hz[lo]));
+      c.closePath(); c.fillStyle = col; c.fill();
+    };
+    band('rv', 'em', 'rgba(122,209,154,.12)');
+    band('rg', 'mg', 'rgba(122,209,154,.26)');
+    axesTime(c, W, H, pl, pr, pt, pb, X, lt0, lt1);
+
+    c.textAlign = 'right'; c.fillStyle = C.dim;
+    logTicks(dmin, dmax).forEach(v => {
+      const y = Y(v);
+      c.fillText(fmt(v), pl - 5, y + 3);
+      c.strokeStyle = 'rgba(255,248,235,.05)';
+      c.beginPath(); c.moveTo(pl, y); c.lineTo(W - pr, y); c.stroke();
+    });
+    c.save(); c.translate(13, (pt + H - pb) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('ระยะ (AU)', 0, 0); c.restore();
+
+    const LC = [C.ok, C.warn, C.bad];
+    S.res.forEach((r, i) => {
+      const y = Y(r.dEff); c.lineWidth = 3;
+      for (let j = 0; j < tk.length - 1; j++) {
+        const z = r.tr[j];
+        c.strokeStyle = z.zone === 2 ? LC[z.lvl] : 'rgba(141,147,164,.42)';
+        c.beginPath(); c.moveTo(X(tk[j].t), y); c.lineTo(X(tk[j + 1].t) + 0.5, y); c.stroke();
+      }
+      c.fillStyle = PCOL[i % PCOL.length]; c.textAlign = 'left'; c.font = `10.5px ${MONO}`;
+      c.fillText(planets[i].name, pl + 30, y - 6);
+    });
+    c.lineWidth = 1;
+    if (S.age >= t0 && S.age <= t1) nowLine(c, X(S.age), pt, H - pb);
+  }
+  {
+    const cv = $('evoFl'), c = cv.getContext('2d'), W = cv.width, H = cv.height, pl = 52, pr = 48, pt = 10, pb = 24;
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = '#070a12'; c.fillRect(0, 0, W, H);
+    const X = t => pl + (Math.log10(t) - lt0) / (lt1 - lt0) * (W - pl - pr);
+    axesTime(c, W, H, pl, pr, pt, pb, X, lt0, lt1);
+    const fs = tk.map(k => k.f).filter(v => v > 0), es = tk.map(k => k.ed).filter(v => v > 0);
+    if (!fs.length) {
+      c.fillStyle = C.dim; c.textAlign = 'center'; c.fillText('ไม่มีกิจกรรม Flare', W / 2, H / 2); return;
+    }
+    const f0 = Math.min(...fs, 0.5) / 1.5, f1 = Math.max(...fs, 8) * 1.5;
+    const e0 = Math.min(...es) / 1.5, e1 = Math.max(...es) * 1.5;
+    const Yf = v => H - pb - (Math.log10(Math.max(v, f0)) - Math.log10(f0)) / (Math.log10(f1) - Math.log10(f0)) * (H - pt - pb);
+    const Ye = v => H - pb - (Math.log10(Math.max(v, e0)) - Math.log10(e0)) / (Math.log10(e1 / e0) || 1) * (H - pt - pb);
+    const r = CFG.swri.rule;
+    [[r.freqSafe, C.warn], [r.freqDanger, C.bad]].forEach(([v, col]) => {
+      c.strokeStyle = col; c.globalAlpha = .55; c.setLineDash([2, 4]);
+      c.beginPath(); c.moveTo(pl, Yf(v)); c.lineTo(W - pr, Yf(v)); c.stroke();
+      c.setLineDash([]); c.globalAlpha = 1;
+    });
+    c.textAlign = 'right'; c.fillStyle = C.amber; logTicks(f0, f1).forEach(v => c.fillText(fmt(v), pl - 5, Yf(v) + 3));
+    c.textAlign = 'left'; c.fillStyle = C.info; logTicks(e0, e1).forEach(v => c.fillText(fmt(v), W - pr + 5, Ye(v) + 3));
+    c.lineWidth = 2; c.strokeStyle = C.amber; c.beginPath();
+    tk.forEach((k, i) => i ? c.lineTo(X(k.t), Yf(k.f)) : c.moveTo(X(k.t), Yf(k.f))); c.stroke();
+    c.strokeStyle = C.info; c.setLineDash([6, 4]); c.beginPath();
+    tk.forEach((k, i) => i ? c.lineTo(X(k.t), Ye(k.ed)) : c.moveTo(X(k.t), Ye(k.ed))); c.stroke();
+    c.setLineDash([]); c.lineWidth = 1;
+    if (S.age >= t0 && S.age <= t1) nowLine(c, X(S.age), pt, H - pb);
+  }
+}
+function evoClick(ev, pr) {
+  const cv = ev.currentTarget, x = ev.offsetX * cv.width / cv.clientWidth, pl = 52, W = cv.width;
+  if (!S.track) return;
+  const lt0 = Math.log10(S.track[0].t), lt1 = Math.log10(S.track[S.track.length - 1].t);
+  const f = clamp((x - pl) / (W - pl - pr), 0, 1);
+  $('age').value = +Math.pow(10, lt0 + f * (lt1 - lt0)).toPrecision(4);
+  recompute();
+}
+
+/* ==================== พื้นหลังกาแล็กซี ==================== */
+function drawGalaxy() {
+  const cv = $('bg'), W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const x = cv.getContext('2d');
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const R = mulberry32(20260115);
+  const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+  const bgGrad = x.createRadialGradient(W * 0.5, H * 0.5, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+  bgGrad.addColorStop(0, '#0a0f1d');
+  bgGrad.addColorStop(1, '#04060c');
+  x.fillStyle = bgGrad; x.fillRect(0, 0, W, H);
+
+  const x0 = -0.1 * W, y0 = 0.92 * H, x1 = 1.1 * W, y1 = 0.08 * H;
+  const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len, nx = -uy, ny = ux;
+  const bw = Math.min(W, H) * 0.15;
+  const at = (s, off) => [x0 + ux * len * s + nx * off, y0 + uy * len * s + ny * off];
+
+  x.globalCompositeOperation = 'lighter';
+  const neb = ['75,62,128', '44,68,118', '118,65,86', '58,86,120', '98,74,112'];
+  for (let i = 0; i < 260; i++) {
+    const s = R(), [px, py] = at(s, gauss() * bw * 0.8), core = Math.exp(-Math.pow((s - 0.55) / 0.16, 2));
+    const r = bw * (0.35 + R() * 1.2), col = R() < core * 0.7 ? '195,142,88' : neb[(R() * neb.length) | 0];
+    const a = (0.012 + 0.028 * core) * (0.5 + R());
+    const g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+    x.fillStyle = g; x.fillRect(px - r, py - r, 2 * r, 2 * r);
+  }
+  x.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 160; i++) {
+    const s = R(), [px, py] = at(s, (gauss() * 0.22 + (R() < 0.5 ? -0.08 : 0.08)) * bw), r = bw * (0.12 + R() * 0.35);
+    const g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, `rgba(4,6,12,${0.25 + R() * 0.3})`); g.addColorStop(1, 'rgba(4,6,12,0)');
+    x.fillStyle = g; x.fillRect(px - r, py - r, 2 * r, 2 * r);
+  }
+  x.globalCompositeOperation = 'lighter';
+  const N = Math.round(W * H / 650);
+  for (let i = 0; i < N; i++) {
+    const [px, py] = R() < 0.55 ? at(R(), gauss() * bw * 0.9) : [R() * W, R() * H];
+    const m = Math.pow(R(), 3), rgb = kelvinRGB(3000 + R() * R() * 12000);
+    x.fillStyle = `rgba(${rgb},${0.2 + 0.75 * m})`;
+    x.beginPath(); x.arc(px, py, 0.3 + m * 1.3, 0, 7); x.fill();
+  }
+  for (let i = 0; i < 16; i++) {
+    const px = R() * W, py = R() * H, rgb = kelvinRGB(3500 + R() * 9000), r = 4 + R() * 10;
+    const g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, `rgba(${rgb},.9)`); g.addColorStop(0.2, `rgba(${rgb},.25)`); g.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+    x.strokeStyle = `rgba(${rgb},.22)`; x.lineWidth = 0.6;
+    x.beginPath(); x.moveTo(px - r * 1.8, py); x.lineTo(px + r * 1.8, py); x.moveTo(px, py - r * 1.8); x.lineTo(px, py + r * 1.8); x.stroke();
+  }
+  x.globalCompositeOperation = 'source-over';
+  const vg = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.32, W / 2, H / 2, Math.max(W, H) * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(4,6,12,.72)');
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  TW = Array.from({ length: 110 }, () => ({ x: R() * W, y: R() * H, r: 0.5 + R() * 1.1, c: kelvinRGB(3500 + R() * 9000).join(','), a: 0.4 + R() * 0.5, ph: R() * 6.28, sp: 0.6 + R() * 2.5 }));
+}
+
+/* ==================== วาดดาวฤกษ์ ==================== */
+const SPOTS = Array.from({ length: 14 }, (_, i) => { const r = mulberry32(99 + i); return { lon: r() * 6.283, lat: (r() - 0.5) * 1.3, s: 0.06 + r() * 0.12 }; });
+function drawStar(c, x, y, r, T, L, act, tDays, glow = true) {
+  const [R, G, Bc] = kelvinRGB(T);
+  if (glow) {
+    const gr = r * (2.3 + clamp(Math.log10(L) + 3, 0, 5) * 0.5);
+    const g = c.createRadialGradient(x, y, r * 0.8, x, y, gr);
+    g.addColorStop(0, `rgba(${R},${G},${Bc},.52)`);
+    g.addColorStop(0.32, `rgba(${R},${G},${Bc},.14)`);
+    g.addColorStop(1, `rgba(${R},${G},${Bc},0)`);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, gr, 0, 7); c.fill();
+  }
+  const mix = (k, w) => `rgb(${Math.round(R * k + 255 * w)},${Math.round(G * k + 255 * w)},${Math.round(Bc * k + 255 * w)})`;
+  const d = c.createRadialGradient(x - r * 0.08, y - r * 0.08, 0, x, y, r);
+  d.addColorStop(0, mix(0.55, 0.45));
+  d.addColorStop(0.55, mix(0.95, 0.05));
+  d.addColorStop(0.85, `rgb(${R * 0.8 | 0},${G * 0.68 | 0},${Bc * 0.6 | 0})`);
+  d.addColorStop(1, `rgb(${R * 0.5 | 0},${G * 0.38 | 0},${Bc * 0.3 | 0})`);
+  c.fillStyle = d; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+
+  if (r > 6 && act > 0.05) {
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip();
+    const n = Math.round(2 + act * 12), Prot = 1 + 25 * (1 - act), rot = 2 * Math.PI * tDays / Prot;
+    for (let i = 0; i < n; i++) {
+      const s = SPOTS[i], lon = s.lon + rot, mu = Math.cos(lon) * Math.cos(s.lat);
+      if (mu <= 0) continue;
+      const px = x + r * Math.sin(lon) * Math.cos(s.lat), py = y - r * Math.sin(s.lat), sr = r * s.s * (0.5 + act * 0.5);
+      c.fillStyle = `rgba(40,12,4,${0.3 * mu + 0.1})`;
+      c.beginPath(); c.ellipse(px, py, Math.max(sr * Math.cos(lon), 0.5), sr, 0, 0, 7); c.fill();
+    }
+    c.restore();
+  }
+}
+
+function drawPreview() {
+  const cv = $('starPrev'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  if (!S.cur) return;
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = '#070a12'; c.fillRect(0, 0, W, H);
+  const R = S.cur.R, sc = (H * 0.38) / Math.max(R, 1), cx = W * 0.36, cy = H / 2;
+  c.strokeStyle = 'rgba(255,248,235,.06)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(0, cy + .5); c.lineTo(W, cy + .5); c.moveTo(cx + .5, 0); c.lineTo(cx + .5, H); c.stroke();
+  drawStar(c, cx, cy, Math.max(R * sc, 1.5), S.cur.T, S.cur.L, S.act, simT, true);
+  c.setLineDash([3, 4]); c.font = `10px ${MONO}`; c.textAlign = 'left';
+  const ref = (rr, col, lab, dy) => {
+    if (rr * sc < 1.5) return;
+    c.strokeStyle = col; c.beginPath(); c.arc(cx, cy, rr * sc, 0, 7); c.stroke();
+    c.fillStyle = col; c.fillText(lab, cx + rr * sc + 5, cy + dy);
+  };
+  ref(1, 'rgba(243,186,88,.85)', 'ดวงอาทิตย์', -4);
+  ref(0.10045, 'rgba(220,185,150,.75)', 'ดาวพฤหัสบดี', 10);
+  ref(0.00917, 'rgba(134,183,232,.9)', 'โลก', 22);
+  c.setLineDash([]);
+
+  const tx = W * 0.72;
+  c.fillStyle = C.hi; c.font = `600 16px ${MONO}`;
+  c.fillText(`${spType(S.cur.T)}${S.phase === 'MS' ? 'V' : ''}`, tx, 34);
+  c.font = `10.5px ${MONO}`; c.fillStyle = C.dim;
+  c.fillText(`${Math.round(S.cur.T)} K`, tx, 52);
+  c.fillText(`${fmt(R)} R☉`, tx, 67);
+  c.fillText(`${fmt(S.cur.L, 3)} L☉`, tx, 82);
+  c.fillStyle = hexOf(kelvinRGB(S.cur.T));
+  c.beginPath(); c.roundRect(tx, 92, 46, 11, 5); c.fill();
+}
+
+/* ==================== วาดระบบดาวหลัก ==================== */
+const sim = $('sim'), sctx = sim.getContext('2d');
+function poisson(n) {
+  if (n <= 0) return 0;
+  if (n > 30) return Math.max(0, Math.round(n + Math.sqrt(n) * Math.sqrt(-2 * Math.log(Math.random())) * Math.cos(2 * Math.PI * Math.random())));
+  let L = Math.exp(-n), k = 0, p = 1;
+  do { k++; p *= Math.random(); } while (p > L);
+  return k - 1;
+}
+function sampleED() {
+  const mx = Math.max(S.fl.ed, 1e-6), mn = mx / 1000;
+  return Math.min(mn * Math.pow(1 - Math.random(), -1 / (S.alpha - 1)), mx);
+}
+function spawnFlare(k, now) {
+  let best = 0;
+  for (let i = 0; i < Math.min(k, 30); i++) best = Math.max(best, sampleED());
+  const mx = Math.max(S.fl.ed, 1e-6);
+  flares.push({ born: now, ang: Math.random() * 6.283, I: clamp(Math.log10(best / (mx / 1000)) / 3, 0.15, 1) });
+  if (flares.length > 12) flares.shift();
+}
+function annulus(c, x, y, r1, r2, col) {
+  c.beginPath(); c.arc(x, y, r2, 0, 7); c.arc(x, y, Math.max(r1, 0), 0, 7, true);
+  c.fillStyle = col; c.fill();
+}
+function niceLen(v) {
+  const e = Math.floor(Math.log10(v)), m = v / 10 ** e;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * 10 ** e;
+}
+
+function updateTooltip() {
+  const tip = $('planetTip');
+  if (hoverIdx < 0 || hoverIdx >= planets.length || !S.res || !S.res[hoverIdx]) {
+    tip.classList.remove('show');
+    return;
+  }
+  const p = planets[hoverIdx], r = S.res[hoverIdx], pos = planetScreenPos[hoverIdx];
+  const tC = Math.round(r.Teq - 273.15);
+  tip.innerHTML = `
+    <div class="pt-head">
+      <div class="pt-name"><span class="dot" style="background:${PCOL[hoverIdx % PCOL.length]};margin:0"></span>${esc(p.name)}</div>
+      ${P(...FIN[r.fin])}
+    </div>
+    <div class="pt-grid">
+      <span>อุณหภูมิสมดุล</span><b>${Math.round(r.Teq)} K (${tC > 0 ? '+' : ''}${tC} °C)</b>
+      <span>คาบการโคจร</span><b>${fmt(r.P)} วัน</b>
+      <span>เขตเอื้อชีวิต</span><b>${ZONE[r.zone][0]}</b>
+    </div>
+  `;
+  const tx = clamp(pos.x + 18, 14, innerWidth - 235);
+  const ty = clamp(pos.y - 24, 14, innerHeight - 130);
+  tip.style.left = tx + 'px';
+  tip.style.top = ty + 'px';
+  tip.classList.add('show');
+}
+
+function draw(now) {
+  const W = innerWidth, H = innerHeight, c = sctx;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+
+  if ($('oTw').checked) {
+    for (const s of TW) {
+      c.fillStyle = `rgba(${s.c},${s.a * (0.5 + 0.5 * Math.sin(now * 0.001 * s.sp + s.ph))})`;
+      c.beginPath(); c.arc(s.x, s.y, s.r, 0, 7); c.fill();
+    }
+  }
+  if (!S.cur) return;
+
+  const cx = W / 2 + pan.x, cy = H / 2 + pan.y;
+  const fit = Math.max(S.hz0.em * 1.25, ...planets.map(p => Math.max(p.a, 1e-4) * (1 + clamp(p.e, 0, 0.95)) * 1.1));
+  const view = fit / zoom, sc = (Math.min(W, H) / 2 - 54) / view;
+
+  // เส้นแกนอ้างอิงบางๆ
+  c.strokeStyle = 'rgba(255,248,235,.045)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(0, cy + .5); c.lineTo(W, cy + .5); c.moveTo(cx + .5, 0); c.lineTo(cx + .5, H); c.stroke();
+
+  // แถบเขตเอื้อชีวิต
+  if ($('oHz').checked) {
+    const h = S.hz0;
+    annulus(c, cx, cy, h.rv * sc, h.em * sc, 'rgba(122,209,154,.075)');
+    annulus(c, cx, cy, h.rg * sc, h.mg * sc, 'rgba(122,209,154,.17)');
+    c.strokeStyle = 'rgba(122,209,154,.45)'; c.setLineDash([3, 5]);
+    [h.rg, h.mg].forEach(r => { c.beginPath(); c.arc(cx, cy, r * sc, 0, 7); c.stroke(); });
+    c.setLineDash([]);
+    const ang = -Math.PI / 4;
+    c.font = `10.5px ${MONO}`; c.textAlign = 'left';
+    c.fillStyle = 'rgba(122,209,154,.9)'; c.fillText('CHZ', cx + h.mg * sc * Math.cos(ang) + 6, cy + h.mg * sc * Math.sin(ang));
+    c.fillStyle = 'rgba(122,209,154,.55)'; c.fillText('OHZ', cx + h.em * sc * Math.cos(ang) + 6, cy + h.em * sc * Math.sin(ang));
+  }
+
+  // ดาวฤกษ์
+  const rs = $('oTrue').checked ? Math.max(S.cur.R * 0.00465 * sc, 1.5) : clamp(3 + 9 * Math.sqrt(S.cur.R), 5, 40);
+  drawStar(c, cx, cy, rs, S.cur.T, S.cur.L, S.act, simT, true);
+
+  // คลื่น Flare
+  const maxD = Math.hypot(W, H) / 2 + Math.hypot(pan.x, pan.y);
+  for (const f of flares) {
+    const a = (now - f.born) / 1000;
+    if (a < 0.8) {
+      const px = cx + rs * 0.85 * Math.cos(f.ang), py = cy + rs * 0.85 * Math.sin(f.ang);
+      const rr = Math.max(rs * 0.5, 6) * (0.6 + f.I);
+      const g = c.createRadialGradient(px, py, 0, px, py, rr);
+      g.addColorStop(0, `rgba(255,255,255,${f.I * (1 - a / 0.8)})`);
+      g.addColorStop(1, 'rgba(255,215,165,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(px, py, rr, 0, 7); c.fill();
+    }
+    f.front = rs + a / 1.6 * maxD;
+    c.strokeStyle = `rgba(243,195,130,${Math.max(0, f.I * 0.42 * (1 - a / 2.2))})`;
+    c.lineWidth = 1.6; c.beginPath(); c.arc(cx, cy, f.front, 0, 7); c.stroke();
+  }
+  flares = flares.filter(f => now - f.born < 2200);
+
+  // ดาวเคราะห์
+  c.font = `500 11.5px ${MONO}`; c.textAlign = 'left';
+  planetScreenPos = [];
+  let nearest = -1, bestDist = 26;
+
+  planets.forEach((p, i) => {
+    const r = S.res[i]; if (!r) return;
+    const a = Math.max(p.a, 1e-4), e = clamp(p.e, 0, 0.95), b = a * Math.sqrt(1 - e * e);
+    if ($('oOrb').checked) {
+      c.strokeStyle = i === hoverIdx ? 'rgba(243,186,88,.45)' : 'rgba(255,248,235,.18)';
+      c.lineWidth = i === hoverIdx ? 1.5 : 1;
+      c.beginPath(); c.ellipse(cx - a * e * sc, cy, a * sc, b * sc, 0, 0, 7); c.stroke();
+    }
+    const E = kepler(((2 * Math.PI * simT / r.P + p.phase) % (2 * Math.PI)), e);
+    const x = cx + a * (Math.cos(E) - e) * sc, y = cy - b * Math.sin(E) * sc;
+    const pr = clamp(3.5 + 2 * Math.log2(1 + p.r), 3.5, 11);
+    planetScreenPos[i] = { x, y, pr };
+
+    const md = Math.hypot(mousePos.x - x, mousePos.y - y);
+    if (md < bestDist) { bestDist = md; nearest = i; }
+
+    const d = Math.hypot(x - cx, y - cy);
+    if (r.lvl > 0) {
+      for (const f of flares) {
+        if (Math.abs(f.front - d) < 22) {
+          c.strokeStyle = r.lvl === 2 ? C.bad : C.warn;
+          c.globalAlpha = f.I; c.lineWidth = 1.8;
+          c.beginPath(); c.arc(x, y, pr + 6, 0, 7); c.stroke(); c.globalAlpha = 1;
+        }
+      }
+    }
+    if (i === hoverIdx) {
+      c.strokeStyle = 'rgba(255,248,235,.75)'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(x, y, pr + 5, 0, 7); c.stroke();
+    }
+    c.fillStyle = FINC[r.fin];
+    c.beginPath(); c.arc(x, y, pr, 0, 7); c.fill();
+    const ang = Math.atan2(y - cy, x - cx);
+    c.fillStyle = 'rgba(5,7,14,.52)';
+    c.beginPath(); c.arc(x, y, pr, ang - Math.PI / 2, ang + Math.PI / 2); c.fill();
+
+    if ($('oLab').checked) {
+      c.fillStyle = PCOL[i % PCOL.length];
+      c.fillText(p.name, x + pr + 6, y - pr + 2);
+    }
+  });
+
+  hoverIdx = nearest;
+  updateTooltip();
+
+  // อัปเดต HUD มุมล่างซ้าย
+  const lenAU = niceLen(110 / sc), lp = Math.round(lenAU * sc);
+  $('scaleBar').style.width = clamp(lp, 24, 150) + 'px';
+  $('scaleTxt').textContent = `${fmt(lenAU)} AU`;
+  $('hudLine1').innerHTML = `<span class="hud-mono">${spType(S.cur.T)}</span> · ${fmtT(S.age)} · ${PHASE[S.phase]}`;
+  $('hudLine2').innerHTML = `<span class="hud-mono">T+ ${(simT / 365.25).toFixed(2)} ปี</span> · Flare <span class="hud-mono">${flareCount}</span> ครั้ง · ${P('SWRI ' + LVS[S.sw.lvl][0], LVS[S.sw.lvl][1])}`;
+}
+
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  if (playing && S.cur) {
+    const dd = dt * Math.pow(10, +$('speed').value);
+    simT += dd;
+    const k = poisson(S.fl.f * dd);
+    if (k > 0) {
+      flareCount += k;
+      if ($('oFx').checked) spawnFlare(k, now);
+    }
+  }
+  draw(now);
+  if ($('w-star').classList.contains('open')) drawPreview();
+  requestAnimationFrame(loop);
+}
+
+/* ==================== ระบบหน้าต่างลอย ==================== */
+const WINS = ['w-star', 'w-flare', 'w-planets', 'w-results', 'w-evo', 'w-sim', 'w-notes', 'w-quiz', 'w-report'];
+function front(w) { w.style.zIndex = ++zTop; }
+function openWin(id, show) {
+  const w = $(id), on = show === undefined ? !w.classList.contains('open') : show;
+  if (on && innerWidth <= 820) {
+    document.querySelectorAll('.win.open').forEach(o => {
+      if (o.id !== id) {
+        o.classList.remove('open');
+        document.querySelector(`#dock [data-w="${o.id}"]`).classList.remove('on');
+      }
+    });
+  }
+  w.classList.toggle('open', on);
+  document.querySelector(`#dock [data-w="${id}"]`).classList.toggle('on', on);
+  if (on) {
+    front(w);
+    if (id === 'w-evo') drawEvo();
+    if (id === 'w-report') renderQR();
+  }
+}
+function placeWins() {
+  const W = innerWidth, H = innerHeight, top = 96;
+  const pos = {
+    'w-star': [20, top],
+    'w-flare': [404, top],
+    'w-planets': [W - 415, top],
+    'w-results': [Math.max(20, W - 880), Math.max(top, H - 415)],
+    'w-evo': [Math.max(20, W / 2 - 340), top + 4],
+    'w-sim': [W - 340, top],
+    'w-notes': [Math.max(20, W / 2 - 280), top + 12],
+    'w-quiz': [Math.max(20, W / 2 - 230), top + 16],
+    'w-report': [Math.max(20, W - 450), top + 16]
+  };
+  for (const id in pos) {
+    $(id).style.left = Math.max(12, pos[id][0]) + 'px';
+    $(id).style.top = pos[id][1] + 'px';
+  }
+}
+document.querySelectorAll('.win').forEach(w => {
+  w.addEventListener('pointerdown', () => front(w));
+  const h = w.querySelector('.wh');
+  let sx, sy, ox, oy, drag = false;
+  h.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    drag = true; sx = e.clientX; sy = e.clientY; ox = w.offsetLeft; oy = w.offsetTop;
+    h.setPointerCapture(e.pointerId);
+  });
+  h.addEventListener('pointermove', e => {
+    if (!drag) return;
+    w.style.left = clamp(ox + e.clientX - sx, 60 - w.offsetWidth, innerWidth - 60) + 'px';
+    w.style.top = clamp(oy + e.clientY - sy, 0, innerHeight - 90) + 'px';
+  });
+  h.addEventListener('pointerup', () => drag = false);
+  w.querySelector('.w-close').onclick = () => openWin(w.id, false);
+});
+document.querySelectorAll('#dock button').forEach(b => b.onclick = () => openWin(b.dataset.w));
+
+/* ==================== ซิงค์ปุ่ม Play/Pause และ Quickbar ==================== */
+function syncPlayUI() {
+  $('play').textContent = playing ? 'หยุด' : 'เล่น';
+  $('qPlayTxt').textContent = playing ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+  $('qPlayIco').innerHTML = playing
+    ? '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>'
+    : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+}
+let hasEnteredLab = false;
+function showIntroModal(show) {
+  $('introModal').classList.toggle('show', show);
+  $('qIntro').classList.toggle('active', show);
+  if (!show && !hasEnteredLab) {
+    hasEnteredLab = true;
+    if (innerWidth > 820) {
+      openWin('w-star', true);
+      openWin('w-results', true);
+    }
+  }
+}
+$('qIntro').onclick = () => showIntroModal(!$('introModal').classList.contains('show'));
+$('qQuiz').onclick = () => openWin('w-quiz');
+$('qReport').onclick = () => openWin('w-report');
+$('enterLabBtn').onclick = () => showIntroModal(false);
+$('closeIntroX').onclick = () => showIntroModal(false);
+$('introModal').addEventListener('click', e => {
+  if (e.target === $('introModal')) showIntroModal(false);
+});
+document.querySelectorAll('#acadTabs .acad-tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#acadTabs .acad-tab').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('.acad-pane').forEach(p => p.classList.remove('on'));
+    btn.classList.add('on');
+    $(btn.dataset.pane).classList.add('on');
+  };
+});
+$('qPlay').onclick = () => { playing = !playing; syncPlayUI(); };
+$('play').onclick = () => { playing = !playing; syncPlayUI(); };
+$('qCenter').onclick = () => $('center').click();
+$('qHelp').onclick = e => {
+  e.stopPropagation();
+  const show = !$('helpPop').classList.contains('show');
+  $('helpPop').classList.toggle('show', show);
+  $('qHelp').classList.toggle('active', show);
+};
+document.addEventListener('click', e => {
+  if (!e.target.closest('#helpPop') && !e.target.closest('#qHelp')) {
+    $('helpPop').classList.remove('show');
+    $('qHelp').classList.remove('active');
+  }
+});
+
+/* ==================== คีย์ลัด ==================== */
+addEventListener('keydown', e => {
+  const t = e.target.tagName;
+  if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('fullReportOverlay').classList.contains('show')) {
+    if (e.key === 'Escape') { closeFullReport(); e.preventDefault(); }
+    return;
+  }
+  if ($('introModal').classList.contains('show')) {
+    if (e.key === 'Escape' || e.key === 'Enter') { showIntroModal(false); e.preventDefault(); }
+    return;
+  }
+  const n = +e.key;
+  if (n >= 1 && n <= 9) { openWin(WINS[n - 1]); e.preventDefault(); }
+  else if (e.key === ' ') { $('play').click(); e.preventDefault(); }
+  else if (e.key === 'c' || e.key === 'C') $('center').click();
+  else if (e.key === 'Escape') {
+    WINS.forEach(id => openWin(id, false));
+    $('helpPop').classList.remove('show');
+    $('qHelp').classList.remove('active');
+  }
+});
+
+/* ==================== Event อินพุตและการโต้ตอบ ==================== */
+function toggleOvr() { $('ovrBox').style.display = $('ovr').checked ? 'block' : 'none'; }
+let prevObs = 4.6;
+function syncPresetPills(k) {
+  document.querySelectorAll('.ppill').forEach(b => b.classList.toggle('on', b.dataset.p === k));
+}
+function loadPreset(k) {
+  const p = PRESETS[k]; if (!p) return;
+  $('preset').value = k;
+  syncPresetPills(k);
+  $('mass').value = p.mass; $('massR').value = Math.log10(p.mass);
+  $('age').value = p.age; $('obsAge').value = p.age; prevObs = p.age;
+  $('ovr').checked = p.ovr;
+  if (p.ovr) { $('Lin').value = p.L; $('Tin').value = p.T; }
+  $('ff').value = p.freq; $('ed').value = p.ed;
+  planets = p.planets.map(q => ({ ...q, phase: Math.random() * 6.283 }));
+  simT = 0; flareCount = 0; flares = []; pan = { x: 0, y: 0 }; zoom = 1;
+  syncZoom(); toggleOvr(); renderEditor(); recompute();
+}
+
+['age', 'Lin', 'Tin', 'ff', 'ed', 'alpha'].forEach(id => $(id).addEventListener('input', recompute));
+['swriMode', 'basis', 'evolve'].forEach(id => $(id).addEventListener('change', recompute));
+$('mass').addEventListener('input', () => { $('massR').value = Math.log10(clamp(+$('mass').value || 1, 0.08, 4)); recompute(); });
+$('massR').addEventListener('input', () => { $('mass').value = +Math.pow(10, +$('massR').value).toPrecision(3); recompute(); });
+$('obsAge').addEventListener('input', () => {
+  if (Math.abs(+$('age').value - prevObs) < 1e-9) $('age').value = $('obsAge').value;
+  prevObs = +$('obsAge').value; recompute();
+});
+$('ageR').addEventListener('input', () => { $('age').value = +Math.pow(10, +$('ageR').value).toPrecision(4); recompute(); });
+$('preset').addEventListener('change', e => {
+  if (e.target.value === 'custom') syncPresetPills('');
+  else loadPreset(e.target.value);
+});
+document.querySelectorAll('.ppill').forEach(b => b.onclick = () => loadPreset(b.dataset.p));
+
+$('ovr').addEventListener('change', () => {
+  if ($('ovr').checked) {
+    const m = stellarModel(clamp(+$('mass').value, 0.08, 4), Math.max(+$('obsAge').value, 0.001));
+    $('Lin').value = +m.L.toPrecision(4);
+    $('Tin').value = Math.round(m.T);
+  }
+  toggleOvr(); recompute();
+});
+
+$('plist').addEventListener('input', ev => {
+  const t = ev.target; if (t.dataset.i === undefined) return;
+  const p = planets[+t.dataset.i];
+  p[t.dataset.k] = t.dataset.k === 'name' ? t.value : +t.value;
+  recompute();
+});
+$('plist').addEventListener('click', ev => {
+  const btn = ev.target.closest('button'); if (!btn) return;
+  const d = btn.dataset;
+  if (d.del !== undefined) { planets.splice(+d.del, 1); renderEditor(); recompute(); }
+  if (d.rad !== undefined) {
+    const p = planets[+d.rad];
+    p.r = +radiusFromMass(Math.max(p.m, 0.01)).toFixed(3);
+    renderEditor(); recompute();
+  }
+});
+$('addP').onclick = () => {
+  const a = S.hz0 ? +((S.hz0.rg + S.hz0.mg) / 2).toPrecision(3) : 1;
+  planets.push({ name: 'ดาว ' + (planets.length + 1), a, e: 0, m: 1, r: 1, A: 0.3, phase: Math.random() * 6.283 });
+  renderEditor(); recompute();
+};
+
+$('reset').onclick = () => { simT = 0; flareCount = 0; flares = []; };
+$('center').onclick = () => { pan = { x: 0, y: 0 }; zoom = 1; syncZoom(); };
+
+function updSpd() { $('spdLbl').textContent = `${fmt(Math.pow(10, +$('speed').value))} วัน/วินาที`; }
+function syncZoom() { $('zoom').value = Math.log10(zoom); $('zoomLbl').textContent = `×${fmt(zoom)}`; }
+$('speed').addEventListener('input', updSpd);
+$('zoom').addEventListener('input', () => { zoom = Math.pow(10, +$('zoom').value); $('zoomLbl').textContent = `×${fmt(zoom)}`; });
+
+sim.addEventListener('wheel', e => {
+  e.preventDefault();
+  const oldZoom = zoom;
+  const newZoom = clamp(zoom * Math.exp(-e.deltaY * 0.0015), 0.05, 5000);
+  const actualScale = newZoom / oldZoom;
+  const W = innerWidth, H = innerHeight;
+  // ซูมเข้าหาตำแหน่งเคอร์เซอร์เมาส์อย่างนุ่มนวล
+  pan.x = (e.clientX - W / 2) - ((e.clientX - W / 2) - pan.x) * actualScale;
+  pan.y = (e.clientY - H / 2) - ((e.clientY - H / 2) - pan.y) * actualScale;
+  zoom = newZoom;
+  syncZoom();
+}, { passive: false });
+
+/* ==================== ระบบ Multi-Touch (ลาก 1 นิ้ว & กาง/จีบ 2 นิ้วซูม) ==================== */
+const activePointers = new Map();
+let dragState = null;
+let pinchState = null;
+
+function getPinchMetrics() {
+  const pts = Array.from(activePointers.values());
+  const p1 = pts[0], p2 = pts[1];
+  return {
+    dist: Math.max(Math.hypot(p2.x - p1.x, p2.y - p1.y), 1),
+    mx: (p1.x + p2.x) / 2,
+    my: (p1.y + p2.y) / 2
+  };
+}
+
+sim.addEventListener('pointerdown', e => {
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  sim.setPointerCapture(e.pointerId);
+  sim.classList.add('drag');
+
+  if (activePointers.size === 1) {
+    dragState = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y };
+    pinchState = null;
+  } else if (activePointers.size === 2) {
+    pinchState = getPinchMetrics();
+    dragState = null;
+  }
+});
+
+sim.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') {
+    mousePos = { x: e.clientX, y: e.clientY };
+  }
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (activePointers.size === 1 && dragState) {
+    pan.x = dragState.px + (e.clientX - dragState.x);
+    pan.y = dragState.py + (e.clientY - dragState.y);
+  } else if (activePointers.size === 2 && pinchState) {
+    const cur = getPinchMetrics();
+    const scale = cur.dist / pinchState.dist;
+    const oldZoom = zoom;
+    const newZoom = clamp(oldZoom * scale, 0.05, 5000);
+    const actualScale = newZoom / oldZoom;
+    const W = innerWidth, H = innerHeight;
+
+    // ตรึงจุดกึ่งกลางระหว่างสองนิ้วขณะซูม พร้อมรองรับการเลื่อนสองนิ้วพร้อมกัน
+    pan.x = (cur.mx - W / 2) - ((pinchState.mx - W / 2) - pan.x) * actualScale;
+    pan.y = (cur.my - H / 2) - ((pinchState.my - H / 2) - pan.y) * actualScale;
+    zoom = newZoom;
+    syncZoom();
+    pinchState = cur;
+  }
+});
+
+function handlePointerEnd(e) {
+  activePointers.delete(e.pointerId);
+  if (activePointers.size === 1) {
+    // ยกนิ้วออก 1 นิ้ว: รีเซ็ตจุดอ้างอิงของนิ้วที่เหลือเพื่อไม่ให้ภาพกระตุก
+    const rem = Array.from(activePointers.values())[0];
+    dragState = { x: rem.x, y: rem.y, px: pan.x, py: pan.y };
+    pinchState = null;
+  } else if (activePointers.size === 2) {
+    pinchState = getPinchMetrics();
+    dragState = null;
+  } else {
+    dragState = null;
+    pinchState = null;
+    sim.classList.remove('drag');
+  }
+}
+
+sim.addEventListener('pointerup', handlePointerEnd);
+sim.addEventListener('pointercancel', handlePointerEnd);
+sim.addEventListener('pointerleave', e => {
+  if (e.pointerType === 'mouse') {
+    mousePos = { x: -999, y: -999 };
+    hoverIdx = -1;
+    updateTooltip();
+  }
+});
+
+$('evoHZ').addEventListener('click', e => evoClick(e, 14));
+$('evoFl').addEventListener('click', e => evoClick(e, 48));
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  sim.width = innerWidth * dpr;
+  sim.height = innerHeight * dpr;
+  drawGalaxy();
+}
+addEventListener('resize', resize);
+
+/* ==================== Toast แจ้งเตือน ==================== */
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ==================== ระบบควิซหลังการเรียนรู้ (18 ข้อ: ง่าย 6 / กลาง 6 / ยาก 6) ==================== */
+const QUIZ_BANK = [
+  // --- ง่าย (Easy: 6 ข้อ) ---
+  { id: 'E1', diff: 'easy', q: 'ดาวฤกษ์ชนิดสเปกตรัมใดที่มีอุณหภูมิผิวต่ำที่สุดและมีสีออกแดงส้ม?',
+    c: ['ดาวชนิด M (ดาวแคระแดง)', 'ดาวชนิด G (คล้ายดวงอาทิตย์)', 'ดาวชนิด F', 'ดาวชนิด A'], a: 0,
+    exp: 'ดาวชนิด M (M-dwarf) มีอุณหภูมิผิวประมาณ 2,400–3,850 K จึงแผ่รังสีเด่นในช่วงสีแดงส้มและมีอายุขัยยาวนานมาก' },
+  { id: 'E2', diff: 'easy', q: 'ความหมายหลักของ "เขตเอื้อชีวิต (Habitable Zone)" คือข้อใด?',
+    c: ['ช่วงระยะห่างที่ดาวเคราะห์หินสามารถคงน้ำในสถานะของเหลวบนพื้นผิวได้', 'บริเวณที่ไม่มีอุกกาบาตพุ่งชนเลย', 'วงโคจรที่ดาวเคราะห์มีขนาดใหญ่เท่าดาวพฤหัสบดี', 'บริเวณที่ดาวเคราะห์อยู่ใกล้ดาวฤกษ์มากที่สุด'], a: 0,
+    exp: 'เขตเอื้อชีวิตกำหนดจากฟลักซ์พลังงานแสงที่เหมาะสมพอให้ดาวเคราะห์หินที่มีชั้นบรรยากาศสามารถคงน้ำในสถานะของเหลวบนพื้นผิวได้' },
+  { id: 'E3', diff: 'easy', q: 'ดัชนี SWRI ในแพลตฟอร์มนี้ใช้วัดความเสี่ยงจากปรากฏการณ์ใด?',
+    c: ['เปลวสุริยะและสภาพอวกาศจากดาวฤกษ์แม่ (Space Weather)', 'การชนกันของดาวเคราะห์น้อยในแถบไคเปอร์', 'การระเบิดของซูเปอร์โนวาในกาแล็กซีอื่น', 'แรงโน้มถ่วงจากหลุมดำใจกลางกาแล็กซี'], a: 0,
+    exp: 'SWRI (Space Weather Risk Index) ประเมินความเสี่ยงจากเปลวสุริยะ (Stellar Flares) ซึ่งส่งผลต่อเสถียรภาพของชั้นบรรยากาศดาวเคราะห์' },
+  { id: 'E4', diff: 'easy', q: 'ระหว่าง CHZ (Conservative HZ) กับ OHZ (Optimistic HZ) แถบใดมีช่วงระยะทางกว้างกว่า?',
+    c: ['OHZ กว้างกว่า CHZ', 'CHZ กว้างกว่า OHZ', 'กว้างเท่ากันเสมอ', 'ขึ้นอยู่กับจำนวนดวงจันทร์เท่านั้น'], a: 0,
+    exp: 'OHZ (Optimistic HZ) ใช้เกณฑ์ผ่อนปรน (Recent Venus ถึง Early Mars) จึงครอบคลุมช่วงระยะทางกว้างกว่า CHZ (Runaway ถึง Maximum Greenhouse)' },
+  { id: 'E5', diff: 'easy', q: 'เหตุใดดาวเคราะห์ก๊าซขนาดใหญ่ (เช่น ดาวพฤหัสบดี) จึงไม่ผ่านเกณฑ์เอื้อชีวิตมาตรฐานในตัวจำลองนี้?',
+    c: ['ไม่มีพื้นผิวแข็งแบบดาวหิน (Rocky planet)', 'อยู่ใกล้ดาวฤกษ์เกินไปเสมอ', 'ไม่สามารถโคจรรอบดาวฤกษ์ได้', 'ไม่มีชั้นบรรยากาศเลย'], a: 0,
+    exp: 'ตัวจำลองนี้กำหนดว่าดาวเคราะห์ที่เอื้อชีวิตต้องเป็นดาวหิน (R ≤ 1.6 R⊕ และ M ≤ 10 M⊕) เพื่อรองรับพื้นผิวแข็งและมหาสมุทร' },
+  { id: 'E6', diff: 'easy', q: 'ภาวะ Tidal Locking (การล็อกด้วยแรงไทดัล) ส่งผลต่อดาวเคราะห์อย่างไร?',
+    c: ['ดาวเคราะห์หันด้านเดิมเข้าหาดาวฤกษ์แม่ตลอดเวลา', 'ดาวเคราะห์หยุดโคจรรอบดาวฤกษ์', 'ดาวเคราะห์แตกออกเป็นวงแหวน', 'ดาวเคราะห์เปลี่ยนสีเป็นสีน้ำเงินทันที'], a: 0,
+    exp: 'เมื่อถูกล็อกด้วยแรงไทดัล คาบการหมุนรอบตัวเองจะเท่ากับคาบการโคจร ทำให้ด้านหนึ่งเป็นกลางวันถาวรและอีกด้านเป็นกลางคืนถาวร' },
+
+  // --- ปานกลาง (Medium: 6 ข้อ) ---
+  { id: 'M1', diff: 'medium', q: 'ตามแบบจำลอง Kopparapu et al. (2014) ขอบด้านในและด้านนอกของ Conservative HZ (CHZ) กำหนดด้วยขีดจำกัดใด?',
+    c: ['Runaway Greenhouse และ Maximum Greenhouse', 'Recent Venus และ Early Mars', 'Frost Line และ Roche Limit', 'Main Sequence และ Red Giant'], a: 0,
+    exp: 'CHZ ใช้ขอบด้านในคือ Runaway Greenhouse (ปรับตามมวลดาวเคราะห์) และขอบด้านนอกคือ Maximum Greenhouse' },
+  { id: 'M2', diff: 'medium', q: 'ตาม Luger & Barnes (2015) ดาวเคราะห์จะถูกเตือนความเสี่ยง "การสูญเสียน้ำ" เมื่อเข้าเงื่อนไขใด?',
+    c: ['เคยอยู่ด้านในขอบ Runaway Greenhouse นานกว่า 100 ล้านปี', 'มีค่า Albedo สูงกว่า 0.5', 'มีคาบการโคจรนานกว่า 365 วัน', 'โคจรรอบดาวชนิด G ที่อายุมากกว่า 4 พันล้านปี'], a: 0,
+    exp: 'หากดาวเคราะห์อยู่ด้านในขอบ Runaway นานเกิน 0.1 Gyr (100 ล้านปี) ในช่วง PMS มหาสมุทรอาจระเหยและสูญเสียไฮโดรเจนสู่อวกาศ' },
+  { id: 'M3', diff: 'medium', q: 'ค่า Equivalent Duration (ED) ของเปลวสุริยะในกราฟแสงที่ปรับฐานแล้ว คำนวณได้อย่างไร?',
+    c: ['ผลรวมของ (Flux(t) − 1)·Δt มีหน่วยเป็นวินาที', 'ความเร็วแสงหารด้วยรัศมีดาวฤกษ์', 'อุณหภูมิผิวดาวยกกำลังสี่', 'ระยะห่างดาวเคราะห์คูณกับมวล'], a: 0,
+    exp: 'ED = Σ(Flux(t) − 1)·Δt แสดงระยะเวลาที่ดาวฤกษ์ปกติต้องใช้เพื่อปลดปล่อยพลังงานเท่ากับเปลวสุริยะครั้งนั้น' },
+  { id: 'M4', diff: 'medium', q: 'เมื่อเปรียบเทียบช่วงกิจกรรมอิ่มตัว (t_sat) ระหว่างดาวแคระแดง (M-dwarf) กับดวงอาทิตย์ ข้อใดถูกต้อง?',
+    c: ['ดาวแคระแดงมี t_sat ยาวนานกว่าดวงอาทิตย์มาก (ระดับหลายพันล้านปี)', 'ดวงอาทิตย์มี t_sat ยาวนานกว่าดาวแคระแดง', 'ทั้งสองชนิดมี t_sat เท่ากันที่ 150 ล้านปี', 'ดาวแคระแดงไม่มีเปลวสุริยะเลย'], a: 0,
+    exp: 'อิง West et al. (2008) ดาวแคระแดงมวลน้อยมีช่วงอิ่มตัว t_sat นานถึง ~4.5–8 พันล้านปี ขณะที่ดวงอาทิตย์มี t_sat ราว 0.15 พันล้านปี' },
+  { id: 'M5', diff: 'medium', q: 'หากดาวเคราะห์มีวงโคจรรี (e > 0) ตัวจำลองใช้ระยะห่างเชิงพลังงานเฉลี่ยตามสูตรใดในการคำนวณฟลักซ์?',
+    c: ['d_eff = a(1 − e²)^(1/4)', 'd_eff = a(1 + e)', 'd_eff = a / e²', 'd_eff = a · e'], a: 0,
+    exp: 'ระยะห่างเชิงพลังงานเฉลี่ยตลอดวงโคจรรีคือ d_eff = a(1 − e²)^(1/4) ซึ่งยิ่งวงโคจรรีมาก ฟลักซ์เฉลี่ยจะยิ่งสูงขึ้นเล็กน้อย' },
+  { id: 'M6', diff: 'medium', q: 'เหตุใดดาวแคระส้ม (K-dwarf) จึงมักถูกมองว่าเอื้อต่อการพัฒนาของสิ่งมีชีวิตระยะยาวได้ดีมาก?',
+    c: ['มีอายุขัยยาวนาน สว่างเสถียร และเปลวสุริยะสงบเร็วกว่าดาวแคระแดง', 'มีอุณหภูมิผิวสูงกว่า 10,000 K', 'ไม่มีช่วงก่อนลำดับหลัก (PMS)', 'ทำให้ดาวเคราะห์ทุกดวงมีวงโคจรเป็นวงกลมสมบูรณ์'], a: 0,
+    exp: 'ดาวแคระ K เป็นจุดสมดุล (Goldilocks star) ที่อายุขัยยาวนานกว่าดวงอาทิตย์ แต่ไม่เกิดเปลวสุริยะรุนแรงยืดเยื้อเท่าดาวแคระ M' },
+
+  // --- ยาก (Hard: 6 ข้อ) ---
+  { id: 'H1', diff: 'hard', q: 'ในสูตร SWRI รายดาวเคราะห์ X = log₁₀( f·ED·S / (v_esc/v_esc⊕)⁴ ) พจน์ (v_esc/v_esc⊕)⁴ สะท้อนผลทางฟิสิกส์ใด?',
+    c: ['ดาวเคราะห์ที่มีความเร็วหลุดพ้นสูงจะยึดเกาะชั้นบรรยากาศต้านทานการกร่อนจาก Flare ได้ดีกว่ามาก', 'ดาวเคราะห์ที่มีความเร็วหลุดพ้นสูงจะได้รับแสงอาทิตย์มากขึ้น 4 เท่า', 'ดาวเคราะห์จะโคจรเร็วขึ้นเมื่อเกิด Flare', 'ความเร็วหลุดพ้นทำให้ค่า ED ของดาวฤกษ์ลดลง'], a: 0,
+    exp: 'แรงโน้มถ่วงและความเร็วหลุดพ้น (v_esc) เป็นตัวหารยกกำลังสี่ หมายความว่าดาวหินมวลมากจะรักษาชั้นบรรยากาศจากแรงดันรังสีได้ดีกว่าดาวเล็กอย่างมีนัยสำคัญ' },
+  { id: 'H2', diff: 'hard', q: 'เมื่อกิจกรรมเปลวสุริยะลดลงตามอายุเป็นสัดส่วน r = A(t)/A(t_obs) ค่า ED สูงสุดจะเปลี่ยนแปลงตามความชัน FFD (α) อย่างไร?',
+    c: ['ED สูงสุดแปรผันตาม r^(1 / (α − 1))', 'ED สูงสุดเพิ่มขึ้นเป็น r² เสมอ', 'ED สูงสุดไม่ขึ้นกับค่า α', 'ED สูงสุดเท่ากับ r · α'], a: 0,
+    exp: 'จากการแจกแจงกฎกำลัง FFD ที่มีความชัน α เมื่ออัตราการเกิดลดลงด้วยตัวคูณ r ค่า ED สูงสุดที่คาดว่าจะพบจะลดลงตาม r^(1/(α−1))' },
+  { id: 'H3', diff: 'hard', q: 'ตามแบบจำลอง Gough (1981) เมื่อดาวฤกษ์มีอายุมากขึ้นในช่วงลำดับหลัก แถบเขตเอื้อชีวิต (HZ) จะเปลี่ยนแปลงอย่างไร?',
+    c: ['ค่อยๆ ขยายตัวและเคลื่อนที่ถอยห่างออกจากดาวฤกษ์มากขึ้น', 'หดตัวเข้าใกล้ดาวฤกษ์มากขึ้นเรื่อยๆ', 'คงที่ตลอดช่วงลำดับหลักไม่เปลี่ยนแปลง', 'หายไปทันทีหลังอายุ 1 พันล้านปี'], a: 0,
+    exp: 'ความส่องสว่าง L ของดาวในลำดับหลักจะค่อยๆ เพิ่มขึ้นตามเวลา ทำให้ขอบ CHZ และ OHZ เคลื่อนที่ออกไปไกลขึ้นเรื่อยๆ' },
+  { id: 'H4', diff: 'hard', q: 'เหตุใดดาวเคราะห์หินที่ปัจจุบันอยู่ใน CHZ ของดาวแคระแดงอย่างพอดี จึงอาจถูกประเมินเป็น "เอื้อชีวิตแบบมีเงื่อนไข" ได้?',
+    c: ['อาจเคยอยู่ด้านในขอบ Runaway นานเกิน 100 ล้านปีช่วง PMS จนเสี่ยงเสียน้ำ และ/หรือเจอ Flare ระดับ Risky', 'เพราะดาวแคระแดงไม่มีขอบ Maximum Greenhouse', 'เพราะกฎของสเตฟาน–โบลต์ซมันน์ใช้ไม่ได้กับดาวแคระแดง', 'เพราะดาวเคราะห์หินไม่สามารถมีแรงไทดัลได้'], a: 0,
+    exp: 'แม้ปัจจุบันอยู่ใน CHZ แต่ช่วง PMS ของดาวแคระแดงสว่างและยาวนานมากจนอาจต้มมหาสมุทรให้แห้ง รวมถึงเปลวสุริยะที่ยังไม่สงบ' },
+  { id: 'H5', diff: 'hard', q: 'ความแตกต่างระหว่างฐานการตัดสินแบบ "เข้มงวด (Strict)" กับ "ตามเล่ม P15" ในตัวจำลองนี้คือข้อใด?',
+    c: ['Strict เลือกระดับความเสี่ยงที่แย่กว่าระหว่างระดับดาวฤกษ์กับรายดาวเคราะห์ ส่วน P15 ยึดระดับดาวฤกษ์เป็นหลัก', 'Strict ไม่คิดเขตเอื้อชีวิต ส่วน P15 ไม่คิดเปลวสุริยะ', 'Strict ใช้เฉพาะดาวชนิด G ส่วน P15 ใช้เฉพาะดาวชนิด M', 'ทั้งสองแบบให้ผลลัพธ์เหมือนกันทุกกรณี'], a: 0,
+    exp: 'ฟังก์ชัน combine(s, p) ของโหมด Strict ใช้ Math.max(s, p) เพื่อความปลอดภัยสูงสุด ขณะที่ P15 ยึดผลระดับดาวฤกษ์ s โดยตรง' },
+  { id: 'H6', diff: 'hard', q: 'ในระบบ Rule-based ของ SWRI รายดาวเคราะห์ เกณฑ์แบ่งระดับ Safe / Risky / Danger ของค่า X อยู่ที่เท่าใด?',
+    c: ['Safe < 1.0 ≤ Risky < 2.60 ≤ Danger', 'Safe < 0.1 ≤ Risky < 0.5 ≤ Danger', 'Safe < 10 ≤ Risky < 100 ≤ Danger', 'Safe < 5.0 ≤ Risky < 10.0 ≤ Danger'], a: 0,
+    exp: 'เกณฑ์คือ log₁₀(1 × 10) = 1.00 และ log₁₀(4 × 100) ≈ 2.60 ดังนั้น X < 1.0 คือ Safe, 1.0–2.60 คือ Risky และ ≥ 2.60 คือ Danger' }
+];
+
+const DIFF_META = {
+  easy: ['ง่าย', 'ok'],
+  medium: ['ปานกลาง', 'warn'],
+  hard: ['ยาก', 'bad']
+};
+
+let quizState = {
+  usedIds: { easy: [], medium: [], hard: [] },
+  roundNum: 0,
+  currentRound: null, // { questions:[], idx:0, answers:[], finished:false }
+  history: [] // [{ round, score, total, pct, byDiff:{easy,medium,hard}, items:[{id,diff,q,picked,correct,ok,exp}] }]
+};
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startNewQuizRound() {
+  let resetNotice = false;
+  ['easy', 'medium', 'hard'].forEach(d => {
+    const pool = QUIZ_BANK.filter(q => q.diff === d);
+    if (quizState.usedIds[d].length >= pool.length) {
+      quizState.usedIds[d] = [];
+      resetNotice = true;
+    }
+  });
+  if (resetNotice) showToast('ทำครบทั้งคลัง 18 ข้อแล้ว! รีเซ็ตคลังข้อสอบให้เริ่มใหม่');
+
+  const picked = ['easy', 'medium', 'hard'].map(d => {
+    const avail = QUIZ_BANK.filter(q => q.diff === d && !quizState.usedIds[d].includes(q.id));
+    const q = avail[Math.floor(Math.random() * avail.length)];
+    quizState.usedIds[d].push(q.id);
+    // สลับตัวเลือกทุกครั้งเพื่อไม่ให้จำตำแหน่ง
+    const mapped = q.c.map((text, origIdx) => ({ text, isCorrect: origIdx === q.a }));
+    const shuf = shuffleArr(mapped);
+    return { ...q, choices: shuf, correctIdx: shuf.findIndex(x => x.isCorrect) };
+  });
+
+  quizState.roundNum++;
+  quizState.currentRound = {
+    questions: shuffleArr(picked),
+    idx: 0,
+    answers: [],
+    finished: false
+  };
+  renderQuiz();
+}
+
+function getQuizRank(pct) {
+  if (pct >= 100) return ['นักดาราศาสตร์ฟิสิกส์ระดับสูง', 'ok'];
+  if (pct >= 66) return ['นักสำรวจดาวเคราะห์นอกระบบ', 'info'];
+  if (pct >= 33) return ['ผู้ช่วยนักวิจัยหอดูดาว', 'warn'];
+  return ['นักสำรวจมือใหม่ (ลองทบทวนบทนำอีกครั้ง)', 'bad'];
+}
+
+function renderQuiz() {
+  const box = $('quizBody');
+  if (!quizState.currentRound) {
+    const rem = QUIZ_BANK.length - (quizState.usedIds.easy.length + quizState.usedIds.medium.length + quizState.usedIds.hard.length);
+    box.innerHTML = `
+      <div class="human-box">
+        ทดสอบความเข้าใจเรื่อง <b>เขตเอื้อชีวิต (HZ)</b>, <b>วิวัฒนาการดาวฤกษ์</b> และ <b>ดัชนีสภาพอวกาศ (SWRI)</b><br>
+        ระบบจะสุ่มข้อสอบรอบละ <b>3 ข้อ (ง่าย 1 · ปานกลาง 1 · ยาก 1)</b> สลับลำดับและไม่ซ้ำเดิมจากคลังทั้งหมด 18 ข้อ
+      </div>
+      <div class="small" style="margin:10px 0">คลังข้อสอบที่ยังไม่เคยทำ: <b>${rem} / ${QUIZ_BANK.length} ข้อ</b></div>
+      <button class="btn primary" id="btnStartQuiz" style="width:100%;padding:10px">เริ่มทำควิซรอบที่ ${quizState.roundNum + 1}</button>
+    `;
+    $('btnStartQuiz').onclick = startNewQuizRound;
+    return;
+  }
+
+  const cr = quizState.currentRound;
+  const rem = QUIZ_BANK.length - (quizState.usedIds.easy.length + quizState.usedIds.medium.length + quizState.usedIds.hard.length);
+
+  if (!cr.finished) {
+    const q = cr.questions[cr.idx];
+    const ans = cr.answers[cr.idx];
+    const keys = ['ก', 'ข', 'ค', 'ง'];
+    box.innerHTML = `
+      <div class="quiz-meta">
+        <span class="small">รอบที่ <b>${quizState.roundNum}</b> · ข้อที่ <b>${cr.idx + 1} / 3</b></span>
+        ${P('ระดับ' + DIFF_META[q.diff][0], DIFF_META[q.diff][1])}
+        <span class="small">เหลือในคลัง ${rem}/${QUIZ_BANK.length}</span>
+      </div>
+      <div class="quiz-prog"><div class="quiz-prog-fill" style="width:${((cr.idx + (ans !== undefined ? 1 : 0)) / 3) * 100}%"></div></div>
+      <div class="quiz-q">${esc(q.q)}</div>
+      <div class="quiz-choices">
+        ${q.choices.map((ch, ci) => {
+          let cls = 'q-choice';
+          if (ans !== undefined) {
+            if (ci === q.correctIdx) cls += ' correct';
+            else if (ci === ans) cls += ' wrong';
+          }
+          return `<button class="${cls}" data-ci="${ci}" ${ans !== undefined ? 'disabled' : ''}>
+            <span class="ch-key">${keys[ci]}</span>
+            <span>${esc(ch.text)}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      ${ans !== undefined ? `
+        <div class="quiz-exp">
+          <b>${ans === q.correctIdx ? '✓ ถูกต้อง!' : '✕ ยังไม่ถูกต้อง'}</b> — ${esc(q.exp)}
+        </div>
+        <button class="btn primary" id="btnNextQ" style="width:100%;margin-top:12px">
+          ${cr.idx < 2 ? 'ไปข้อถัดไป →' : 'ดูรายงานผลคะแนนรอบนี้ →'}
+        </button>
+      ` : ''}
+    `;
+    box.querySelectorAll('.q-choice').forEach(b => {
+      b.onclick = () => {
+        cr.answers[cr.idx] = +b.dataset.ci;
+        renderQuiz();
+      };
+    });
+    if ($('btnNextQ')) {
+      $('btnNextQ').onclick = () => {
+        if (cr.idx < 2) {
+          cr.idx++;
+          renderQuiz();
+        } else {
+          finalizeQuizRound();
+        }
+      };
+    }
+    return;
+  }
+
+  // แสดงรายงานผลคะแนนหลังจบรอบ
+  const latest = quizState.history[quizState.history.length - 1];
+  const totScore = quizState.history.reduce((s, h) => s + h.score, 0);
+  const totQ = quizState.history.reduce((s, h) => s + h.total, 0);
+  const totPct = totQ ? Math.round((totScore / totQ) * 100) : 0;
+  const rank = getQuizRank(latest.pct);
+
+  box.innerHTML = `
+    <div class="quiz-score-hero">
+      <div>
+        <div class="small">ผลคะแนนรอบที่ ${latest.round}</div>
+        <div style="margin:4px 0">${P(rank[0], rank[1])}</div>
+        <div class="small">สะสมทั้งหมด ${quizState.history.length} รอบ: <b>${totScore}/${totQ} (${totPct}%)</b></div>
+      </div>
+      <div style="text-align:right">
+        <div class="quiz-score-num">${latest.score} / ${latest.total}</div>
+        <div class="small" style="font-family:var(--mono)">${latest.pct}%</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      ${P('ง่าย: ' + (latest.byDiff.easy ? 'ถูก' : 'ผิด'), latest.byDiff.easy ? 'ok' : 'bad')}
+      ${P('ปานกลาง: ' + (latest.byDiff.medium ? 'ถูก' : 'ผิด'), latest.byDiff.medium ? 'ok' : 'bad')}
+      ${P('ยาก: ' + (latest.byDiff.hard ? 'ถูก' : 'ผิด'), latest.byDiff.hard ? 'ok' : 'bad')}
+    </div>
+
+    <h3>เฉลยละเอียดรอบที่ ${latest.round}</h3>
+    ${latest.items.map((it, idx) => `
+      <div class="quiz-review-item">
+        <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px">
+          <b>ข้อ ${idx + 1}. ${esc(it.q)}</b>
+          ${P(DIFF_META[it.diff][0], DIFF_META[it.diff][1])}
+        </div>
+        <div class="small" style="color:${it.ok ? C.ok : C.bad}">
+          คำตอบของคุณ: ${esc(it.picked)} ${it.ok ? '(ถูกต้อง)' : `· เฉลย: ${esc(it.correct)}`}
+        </div>
+        <div class="small" style="margin-top:4px;color:var(--ink-soft)">${esc(it.exp)}</div>
+      </div>
+    `).join('')}
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn primary" id="btnNewRound" style="flex:1">เริ่มรอบใหม่ (3 ข้อไม่ซ้ำเดิม)</button>
+      <button class="btn" id="btnQuizToQR" style="flex:1">สร้าง QR รายงานผลทั้งหมด</button>
+    </div>
+  `;
+  $('btnNewRound').onclick = startNewQuizRound;
+  $('btnQuizToQR').onclick = () => {
+    openWin('w-report', true);
+    renderQR();
+  };
+}
+
+function finalizeQuizRound() {
+  const cr = quizState.currentRound;
+  cr.finished = true;
+  let score = 0;
+  const byDiff = { easy: false, medium: false, hard: false };
+  const items = cr.questions.map((q, i) => {
+    const ok = cr.answers[i] === q.correctIdx;
+    if (ok) { score++; byDiff[q.diff] = true; }
+    return {
+      id: q.id, diff: q.diff, q: q.q,
+      picked: q.choices[cr.answers[i]]?.text || '-',
+      correct: q.choices[q.correctIdx]?.text || '-',
+      ok, exp: q.exp
+    };
+  });
+  quizState.history.push({
+    round: quizState.roundNum,
+    score, total: 3, pct: Math.round((score / 3) * 100),
+    byDiff, items
+  });
+  renderQuiz();
+  if ($('w-report').classList.contains('open')) renderQR();
+}
+
+/* ==================== ระบบรายงานฉบับเต็ม & QR Code (Window 09) ==================== */
+let qrMode = 'url'; // 'url' | 'text'
+
+function b64urlEncode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64urlDecode(b64) {
+  let s = b64.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function serializeReportState() {
+  const totScore = quizState.history.reduce((s, h) => s + h.score, 0);
+  const totQ = quizState.history.reduce((s, h) => s + h.total, 0);
+  const latest = quizState.history.length ? quizState.history[quizState.history.length - 1] : null;
+  const payload = {
+    v: 1,
+    M: +S.M.toPrecision(4),
+    age: +S.age.toPrecision(4),
+    oa: +S.obsAge.toPrecision(4),
+    ovr: S.ovr ? 1 : 0,
+    L: S.ovr ? +S.Lobs.toPrecision(4) : 0,
+    T: S.ovr ? Math.round(S.Tobs) : 0,
+    f: +S.f0.toPrecision(3),
+    ed: +S.ed0.toPrecision(3),
+    al: +S.alpha.toPrecision(3),
+    ev: S.evolve ? 1 : 0,
+    sm: S.swriMode === 'centroid' ? 1 : 0,
+    bs: S.basis === 'p15' ? 1 : S.basis === 'planet' ? 2 : 0,
+    pl: planets.map(p => [p.name, +p.a.toPrecision(4), +p.e.toPrecision(3), +p.m.toPrecision(3), +p.r.toPrecision(3), +p.A.toPrecision(2)]),
+    q: quizState.history.length ? {
+      r: quizState.history.length,
+      ts: totScore,
+      tq: totQ,
+      ls: latest.score,
+      bd: [latest.byDiff.easy ? 1 : 0, latest.byDiff.medium ? 1 : 0, latest.byDiff.hard ? 1 : 0]
+    } : null
+  };
+  return b64urlEncode(JSON.stringify(payload));
+}
+
+function applyReportPayload(hashStr) {
+  try {
+    const raw = b64urlDecode(hashStr);
+    const d = JSON.parse(raw);
+    if (!d || typeof d.M !== 'number') return false;
+    $('preset').value = 'custom';
+    syncPresetPills('');
+    $('mass').value = d.M; $('massR').value = Math.log10(clamp(d.M, 0.08, 4));
+    $('age').value = d.age; $('obsAge').value = d.oa || d.age; prevObs = d.oa || d.age;
+    $('ovr').checked = !!d.ovr;
+    if (d.ovr) { $('Lin').value = d.L; $('Tin').value = d.T; }
+    $('ff').value = d.f; $('ed').value = d.ed; $('alpha').value = d.al || 1.8;
+    $('evolve').checked = !!d.ev;
+    $('swriMode').value = d.sm ? 'centroid' : 'rule';
+    $('basis').value = d.bs === 1 ? 'p15' : d.bs === 2 ? 'planet' : 'strict';
+    planets = (d.pl || []).map(arr => ({
+      name: String(arr[0] || 'Planet'), a: +arr[1] || 1, e: +arr[2] || 0,
+      m: +arr[3] || 1, r: +arr[4] || 1, A: +arr[5] || 0.3, phase: Math.random() * 6.283
+    }));
+    if (d.q) {
+      quizState.roundNum = d.q.r || 1;
+      quizState.history = [{
+        round: d.q.r || 1, score: d.q.ls || 0, total: 3,
+        pct: Math.round(((d.q.ls || 0) / 3) * 100),
+        byDiff: { easy: !!d.q.bd?.[0], medium: !!d.q.bd?.[1], hard: !!d.q.bd?.[2] },
+        items: [],
+        restoredTot: { score: d.q.ts, total: d.q.tq }
+      }];
+    }
+    toggleOvr(); renderEditor(); recompute();
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function getReportURL() {
+  let base = ($('qrBaseUrl').value || '').trim();
+  if (!base) {
+    base = location.protocol.startsWith('http')
+      ? (location.origin + location.pathname)
+      : 'https://example.github.io/habitable-zone-p15/';
+  }
+  base = base.split('#')[0];
+  return `${base}#report=${serializeReportState()}`;
+}
+
+function buildOfflineSummaryText() {
+  const st = S.cur, h = S.hz0;
+  const totScore = quizState.history.reduce((s, x) => s + (x.restoredTot ? x.restoredTot.score : x.score), 0);
+  const totQ = quizState.history.reduce((s, x) => s + (x.restoredTot ? x.restoredTot.total : x.total), 0);
+  const lines = [
+    `[P15 Report] ${spType(st.T)} | M=${fmt(S.M)}Ms | Age=${fmtT(S.age)}`,
+    `T=${Math.round(st.T)}K | L=${fmt(st.L, 3)}Ls | CHZ=${fmt(h.rg)}-${fmt(h.mg)}AU`,
+    `SWRI: ${LVS[S.sw.lvl][0]} (${S.sw.score.toFixed(1)}/100) | f=${fmt(S.fl.f)}/d ED=${fmt(S.fl.ed)}s`,
+    `Planets (${planets.length}):`
+  ];
+  planets.slice(0, 6).forEach((p, i) => {
+    const r = S.res[i];
+    lines.push(`- ${p.name}: a=${fmt(p.a)}AU, ${Math.round(r.Teq)}K, ${ZONE[r.zone][0]}, ${FIN[r.fin][0]}`);
+  });
+  if (totQ > 0) lines.push(`Quiz: ${totScore}/${totQ} (${Math.round(totScore / totQ * 100)}%)`);
+  return lines.join('\n');
+}
+
+function renderQR() {
+  if (!S.cur || typeof qrcode === 'undefined') return;
+  const cv = $('qrCanvas'), ctx = cv.getContext('2d');
+  const data = qrMode === 'url' ? getReportURL() : buildOfflineSummaryText();
+
+  try {
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    const qr = qrcode(0, 'M');
+    qr.addData(data, 'Byte');
+    qr.make();
+
+    const count = qr.getModuleCount();
+    const quiet = 4;
+    const size = 240;
+    const scale = 2;
+    cv.width = size * scale;
+    cv.height = size * scale;
+    cv.style.width = size + 'px';
+    cv.style.height = size + 'px';
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    const cell = cv.width / (count + quiet * 2);
+    ctx.fillStyle = '#0b1020';
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) {
+          ctx.fillRect(Math.floor((c + quiet) * cell), Math.floor((r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+    $('qrCaption').textContent = qrMode === 'url'
+      ? `โหมดลิงก์รายงานฉบับเต็ม (${data.length} อักขระ) · สแกนเพื่อเปิดหน้าเว็บรายงาน`
+      : `โหมดข้อความสรุปออฟไลน์ (${data.length} อักขระ) · สแกนอ่านได้โดยไม่ต้องใช้อินเทอร์เน็ต`;
+  } catch (e) {
+    ctx.fillStyle = '#141826';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#eb7366';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ข้อมูลยาวเกินขีดจำกัด QR', cv.width / 2, cv.height / 2);
+  }
+}
+
+function openFullReport() {
+  const st = S.cur, h = S.hz0, L = LV[S.sw.lvl];
+  const nowStr = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+  const totScore = quizState.history.reduce((s, x) => s + (x.restoredTot ? x.restoredTot.score : x.score), 0);
+  const totQ = quizState.history.reduce((s, x) => s + (x.restoredTot ? x.restoredTot.total : x.total), 0);
+  const totPct = totQ ? Math.round((totScore / totQ) * 100) : 0;
+  const latestQuiz = quizState.history.length ? quizState.history[quizState.history.length - 1] : null;
+
+  $('fullReportContent').innerHTML = `
+    <div class="fr-top">
+      <div>
+        <div class="kicker" style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(243,186,88,.14);border:1px solid rgba(243,186,88,.3);color:var(--gold);font:500 11px var(--sans)">รายวิชาการศึกษาและการนำเสนอ · ห้องเรียนโครงการพิเศษฯ เน้นวิทยาศาสตร์ โรงเรียนลือคำหาญวารินชำราบ</div>
+        <h2>แพลตฟอร์มเว็บเพื่อการศึกษาเชิงวิเคราะห์และแบบจำลองเชิงปฏิสัมพันธ์สำหรับข้อมูลอนุกรมเวลาทางดาราศาสตร์ เพื่อประเมินความเสี่ยงจากเปลวสุริยะต่อดาวเคราะห์นอกระบบ</h2>
+        <div class="small" style="margin-top:4px;color:var(--ink-soft)">พัฒนาโดย นายธนวัตน์ ค่ำคูณ และเด็กหญิงชนาภา ทัดเทียม</div>
+        <div class="small" style="margin-top:2px">สร้างรายงานเมื่อ: ${nowStr} · ฐานการตัดสิน: ${$('basis').selectedOptions[0].text}</div>
+      </div>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary sm" id="frPrintBtn">พิมพ์ / บันทึก PDF</button>
+        <button class="btn sm" id="frCloseBtn">กลับสู่หน้าจำลอง</button>
+      </div>
+    </div>
+
+    <div class="fr-body">
+      <div class="fr-grid2">
+        <div class="fr-card">
+          <h3>01 สรุปดาวฤกษ์แม่ (Host Star)</h3>
+          <table class="kv">
+            <tr><td>ชนิดสเปกตรัม</td><td>${spType(st.T)}${S.phase === 'MS' ? 'V' : ' (' + S.phase + ')'}</td></tr>
+            <tr><td>มวล / อายุที่จำลอง</td><td>${fmt(S.M)} M☉ · ${fmtT(S.age)}</td></tr>
+            <tr><td>อุณหภูมิผิว (Teff)</td><td>${Math.round(st.T)} K</td></tr>
+            <tr><td>ความส่องสว่าง / รัศมี</td><td>${fmt(st.L, 4)} L☉ · ${fmt(st.R)} R☉</td></tr>
+            <tr><td>สถานะวิวัฒนาการ</td><td>${PHASE[S.phase]}</td></tr>
+            <tr><td>Conservative HZ (CHZ)</td><td>${fmt(h.rg)} – ${fmt(h.mg)} AU</td></tr>
+            <tr><td>Optimistic HZ (OHZ)</td><td>${fmt(h.rv)} – ${fmt(h.em)} AU</td></tr>
+          </table>
+        </div>
+
+        <div class="fr-card">
+          <h3>02 สภาพอวกาศและดัชนี SWRI</h3>
+          <div style="margin-bottom:8px">${P(L[0], L[1])}</div>
+          <div class="small" style="margin-bottom:8px;color:var(--ink-soft)">${S.sw.why}</div>
+          <table class="kv">
+            <tr><td>ความถี่เปลวสุริยะ (Flare)</td><td>${fmt(S.fl.f)} ครั้ง/วัน</td></tr>
+            <tr><td>ED สูงสุด</td><td>${fmt(S.fl.ed)} s</td></tr>
+            <tr><td>พลังงานสูงสุด ≈ ED×L</td><td>${(S.fl.ed * st.L * 3.828e33).toExponential(2)} erg</td></tr>
+            <tr><td>ช่วงกิจกรรมอิ่มตัว t_sat</td><td>${fmtT(tSat(S.M))}</td></tr>
+            <tr><td>คะแนน SWRI ต่อเนื่อง</td><td>${S.sw.score.toFixed(1)} / 100</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="fr-card">
+        <h3>03 ตารางผลการประเมินดาวเคราะห์ทั้งหมด (${planets.length} ดวง)</h3>
+        <div class="fr-table-wrap">${$('planetOut').innerHTML}</div>
+      </div>
+
+      <div class="fr-card">
+        <h3>04 รายงานผลคะแนนควิซหลังการเรียนรู้</h3>
+        ${latestQuiz ? `
+          <div class="human-box ok-box" style="margin-top:0">
+            ทำควิซแล้วทั้งหมด <b>${quizState.history.length} รอบ</b> · คะแนนสะสม <b>${totScore} / ${totQ} (${totPct}%)</b> · รอบล่าสุดได้ <b>${latestQuiz.score} / 3 (${latestQuiz.pct}%)</b>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
+            ${P('ระดับง่าย: ' + (latestQuiz.byDiff.easy ? 'ผ่าน' : 'ไม่ผ่าน'), latestQuiz.byDiff.easy ? 'ok' : 'bad')}
+            ${P('ระดับปานกลาง: ' + (latestQuiz.byDiff.medium ? 'ผ่าน' : 'ไม่ผ่าน'), latestQuiz.byDiff.medium ? 'ok' : 'bad')}
+            ${P('ระดับยาก: ' + (latestQuiz.byDiff.hard ? 'ผ่าน' : 'ไม่ผ่าน'), latestQuiz.byDiff.hard ? 'ok' : 'bad')}
+          </div>
+          ${latestQuiz.items.length ? latestQuiz.items.map((it, idx) => `
+            <div class="quiz-review-item">
+              <b>ข้อ ${idx + 1} (${DIFF_META[it.diff][0]}):</b> ${esc(it.q)}<br>
+              <span class="small" style="color:${it.ok ? C.ok : C.bad}">ตอบ: ${esc(it.picked)} ${it.ok ? '✓' : '✕ (เฉลย: ' + esc(it.correct) + ')'}</span>
+            </div>
+          `).join('') : '<div class="small">กู้คืนสรุปคะแนนจาก QR Code เรียบร้อยแล้ว</div>'}
+        ` : '<div class="small">ยังไม่ได้ทำควิซทดสอบ — สามารถเปิดหน้าต่าง 08 ควิซ เพื่อทำแบบทดสอบ 3 ข้อแล้วสร้าง QR ใหม่ได้</div>'}
+      </div>
+    </div>
+  `;
+
+  $('fullReportOverlay').classList.add('show');
+  $('frPrintBtn').onclick = () => window.print();
+  $('frCloseBtn').onclick = closeFullReport;
+}
+
+function closeFullReport() {
+  $('fullReportOverlay').classList.remove('show');
+  if (!hasEnteredLab) {
+    hasEnteredLab = true;
+    if (innerWidth > 820) {
+      openWin('w-star', true);
+      openWin('w-results', true);
+    }
+  }
+}
+
+$('qrModeUrl').onclick = () => {
+  qrMode = 'url';
+  $('qrModeUrl').classList.add('on');
+  $('qrModeText').classList.remove('on');
+  $('qrUrlBox').style.display = 'block';
+  renderQR();
+};
+$('qrModeText').onclick = () => {
+  qrMode = 'text';
+  $('qrModeText').classList.add('on');
+  $('qrModeUrl').classList.remove('on');
+  $('qrUrlBox').style.display = 'none';
+  renderQR();
+};
+$('qrBaseUrl').addEventListener('input', renderQR);
+$('btnOpenFullReport').onclick = openFullReport;
+$('btnDownloadQR').onclick = () => {
+  renderQR();
+  const a = document.createElement('a');
+  a.download = `P15-Report-QR-${spType(S.cur.T)}.png`;
+  a.href = $('qrCanvas').toDataURL('image/png');
+  a.click();
+  showToast('ดาวน์โหลดภาพ QR Code เรียบร้อยแล้ว');
+};
+$('btnCopyReportLink').onclick = () => {
+  const url = getReportURL();
+  const ta = document.createElement('textarea');
+  ta.value = url;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('คัดลอกลิงก์รายงานฉบับเต็มแล้ว!');
+  } catch (e) {
+    showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+  }
+  document.body.removeChild(ta);
+};
+
+/* ==================== เริ่มต้นทำงาน ==================== */
+window.onload = function () {
+  resize();
+  placeWins();
+  updSpd();
+  syncPlayUI();
+  if (location.protocol.startsWith('http')) {
+    $('qrBaseUrl').value = location.origin + location.pathname;
+  }
+  loadPreset('sun');
+  renderQuiz();
+
+  // ตรวจสอบว่าเปิดมาจากการสแกน QR Code (#report=...) หรือไม่
+  const m = location.hash.match(/^#report=([A-Za-z0-9\-_]+)$/);
+  if (m && applyReportPayload(m[1])) {
+    hasEnteredLab = true;
+    showIntroModal(false);
+    openFullReport();
+  } else {
+    showIntroModal(true);
+  }
+  requestAnimationFrame(loop);
+};
+</script>
+</body>
+</html>
